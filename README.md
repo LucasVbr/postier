@@ -7,6 +7,8 @@
 
 Write emails like web pages. Postier translates flexbox, grid and modern CSS into the tables that every email client understands, even old Outlook.
 
+[Website](https://projects.lucasvbr.dev/postier/) · [npm](https://www.npmjs.com/package/@lucasvbr/postier) · [GitHub](https://github.com/LucasVbr/postier)
+
 ```html
 <div style="display: flex; gap: 24px">
   <div style="flex: 1">Left</div>
