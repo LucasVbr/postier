@@ -129,7 +129,7 @@ Devient :
             <div style="margin:0;…">Total</div>
           </td>
           <td width="491" class="p1" style="width:491px;font-size:0;line-height:0">&nbsp;</td>
-          <td width="41" valign="top" style="width:41px;white-space:nowrap">
+          <td width="41" align="right" valign="top" style="width:41px;white-space:nowrap">
             <div style="margin:0;font-family:Times, serif;font-size:16px;font-weight:bold;color:#7c3aed">24 €</div>
           </td>
         </tr>
@@ -206,17 +206,19 @@ Devient :
 
 ### Le reste du calcul
 
-- **Variables** : chaque `var(--x)` est remplacé par sa valeur, ou par sa valeur de secours. Une variable inconnue est une erreur.
+- **Variables** : chaque `var(--x)` est remplacé par sa valeur, ou par sa valeur de secours. Les enfants reçoivent le résultat, et `@property` est respecté. Avec une variable inconnue, la propriété reprend sa valeur de départ, comme dans un navigateur, et postier te prévient.
 - **Raccourcis** : `padding: 8px 12px` devient quatre propriétés, `flex: 1` en devient trois. Les règles n'ont ainsi qu'une seule forme à lire.
 - **Héritage** : `color` ou `font-size` passent aux enfants, pas `padding` ni `background`.
 - **Unités** : `em`, `rem`, `%`, `pt`, `calc()`, `min()`, `max()` et `clamp()` deviennent des pixels.
 - **`light-dark(clair, sombre)`** : on garde la bonne couleur selon `color-scheme`. Le mail reçoit ainsi un mode sombre sans écrire de media query.
 - **CSS imbriqué** : `.card { h2 { … } }` est mis à plat.
-- **`@supports`** : ce qu'il contient est lu, car postier fait le travail d'un navigateur moderne. `@supports not` est ignoré.
+- **`@supports`** : postier répond comme un navigateur moderne.
+- **Vieux navigateurs** : `:-moz-…`, `display: -ms-flexbox` et les autres sont sautés sans rien dire, comme le font les navigateurs modernes.
+- **`vw`** dans une taille de police est calculé pour chaque écran : 1024 px de large pour un ordinateur.
 
 ### Les couleurs
 
-`hsl()`, `oklch()` et les autres deviennent `#rrggbb`, seule écriture comprise partout avec les noms comme `white`.
+`hsl()`, `oklch()`, `color-mix()` et les autres deviennent `#rrggbb`, seule écriture comprise partout avec les noms comme `white`.
 
 Il n'y a pas de transparence dans l'ancien Outlook. Postier **mélange donc la couleur avec le fond** qui est derrière. Du blanc à 50 % sur du noir devient un gris :
 
@@ -506,7 +508,7 @@ Devient :
   @media (max-width: 599px) {
     .p3{width:auto!important}
   }
-  @media (max-width: 516px) {
+  @media (max-width: 515px) {
     .p1{display:block!important;width:100%!important;box-sizing:border-box!important}
     .p2{display:block!important;width:100%!important;height:16px!important}
     .p3{display:none!important}
@@ -536,6 +538,49 @@ Devient :
 ```
 
 Sous 516 px, même deux éléments ne tiennent plus : ils passent tous les uns sous les autres.
+
+Pour trouver cette largeur, postier recoupe les lignes pour des écrans de plus en plus étroits, jusqu'à ce que le résultat change. Des colonnes en `%` rétrécissent avec la rangée, donc elles ne s'empilent jamais seules : il faut une media query, comme `col-md-6` dans Bootstrap.
+
+### Les marges négatives d'une rangée
+
+La plupart des frameworks font leurs colonnes ainsi : chacune a 12 px de chaque côté, et la rangée a des marges de −12 px pour cacher l'espace aux deux bouts. Un mail ne peut pas sortir de son parent, donc postier **retire cet espace à la première et à la dernière colonne** :
+
+```html
+<style>
+  .row { display: flex; margin: 0 -12px }
+  .col { width: 50%; padding: 0 12px; box-sizing: border-box }
+</style>
+<div class="row"><div class="col">A</div><div class="col">B</div></div>
+```
+
+Devient :
+
+```html
+<table … width="100%">
+  <tr>
+    <td width="300" valign="top" style="width:300px">
+      <table … width="100%">
+        <tr>
+          <td style="padding:0 12px 0 0">
+            <div style="margin:0;…">A</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+    <td width="300" valign="top" style="width:300px">
+      <table … width="100%">
+        <tr>
+          <td style="padding:0 0 0 12px">
+            <div style="margin:0;…">B</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+```
+
+Un bloc avec des marges négatives en haut, en bas ou sur les côtés de son parent marche aussi, comme l'en-tête d'une carte qui touche les bords : le `padding` du parent passe à ses enfants. Partout ailleurs, une marge négative est une erreur.
 
 ### `display: grid`
 
@@ -816,6 +861,8 @@ Une page écrite « mobile d'abord », avec `min-width`, donne le même résulta
 - le fond, la bordure et le `padding` ;
 - `display: none`, pour cacher un élément.
 
+Le reste est pareil sur tous les écrans, avec un avertissement : les marges entre les blocs, `justify-content`, et un nombre de colonnes qui passe de 4 à 2 (elles passent sur une seule colonne).
+
 ### Le mode sombre
 
 Il marche de la même façon, avec `light-dark()` ou une media query :
@@ -957,7 +1004,7 @@ Le CSS qui ne s'applique à aucun élément n'est pas vérifié : tu peux réuti
 | `justify-items`, `justify-self` | Un tableau aligné dans la cellule |
 | `width`, `min-width`, `max-width`, `box-sizing` | Des largeurs en pixels |
 | `height`, `min-height` | La hauteur de la cellule |
-| `margin` (sauf négatif), `padding` | Des espaces vides, et le `padding` des cellules |
+| `margin`, `padding` | Des espaces vides, et le `padding` des cellules |
 | `background`, `border` | Le style de la cellule, avec `bgcolor` |
 | `color`, `font`, `line-height`, `letter-spacing`, `text-align`, `text-transform`, `text-decoration`, `white-space` | Le style de chaque texte |
 | Variables, `calc()`, `min()`, `max()`, `clamp()` | Des valeurs calculées |
@@ -973,9 +1020,9 @@ Les messageries qui ne les connaissent pas les ignorent, sans casser la mise en 
 | `position: absolute`, `fixed`, `sticky` | `flex` ou `grid` |
 | `float` | `flex` |
 | `transform` | Une image |
-| `grid-template-areas`, `grid-row`, `grid-auto-flow: column` ou `dense` | `grid-column` |
-| Marges négatives | Revoir les espacements |
-| `vw`, `vh` | `%` ou `px` |
+| `grid-template-areas`, `grid-row`, `grid-auto-flow: dense` | `grid-column` |
+| Marges négatives, sauf pour annuler un `padding` | Revoir les espacements |
+| `vw`, `vh` (`vw` passe dans une taille de police) | `%` ou `px` |
 | `direction: rtl`, `dir="rtl"` | Pas encore possible |
 
 ### Ignorées, avec un avertissement
@@ -1045,10 +1092,10 @@ Pour ajouter une propriété :
 4. ajouter un test, et un cas dans `test/pages/` pour le comparer au navigateur ;
 5. lancer `bun run docs` si un exemple de la documentation change.
 
-Prenons `text-shadow`. Les enfants la reçoivent, donc elle va dans `INHERITED`. Sa valeur de départ est `none`, à mettre dans `INITIAL`. C'est un style de texte : il suffit alors d'une ligne dans `textCss()`, dans `src/rules/text.ts` :
+Prenons `text-transform`. Les enfants la reçoivent, donc elle va dans `INHERITED`. Sa valeur de départ est `none`, à mettre dans `INITIAL`. C'est un style de texte : il suffit alors d'une ligne dans `textCss()`, dans `src/rules/text.ts` :
 
 ```ts
-'text-shadow': style.get('text-shadow'),
+'text-transform': style.get('text-transform'),
 ```
 
 Tout le reste vient seul : la cascade, les variables, et même le changement sur mobile, car `vary()` compare ce que rend `textCss()` sur chaque écran.
@@ -1057,14 +1104,14 @@ Tout le reste vient seul : la cascade, les variables, et même le changement sur
 
 ```mermaid
 flowchart LR
-  P["test/pages/*.html"] --> C1["Chromium"]
+  P["test/pages/*.html<br>test/frameworks/*.html"] --> C1["Chromium"]
   P --> T(["postier"]) --> C2["Chromium"]
   C1 --> W1["position de<br>chaque mot"]
   C2 --> W2["position de<br>chaque mot"]
   W1 & W2 --> Q{"Pareil ?"}
 ```
 
-- **`bun run compare`** : le test le plus important, celui du schéma. Chaque page est affichée à côté de son mail, et **la position de chaque mot est comparée**. Sur grand écran, tous doivent être au même endroit, à 2 ou 3 pixels près. Sur mobile, aucun mot ne doit manquer ni dépasser.
+- **`bun run compare`** : le test le plus important, celui du schéma. Chaque page est affichée à côté de son mail, et **la position de chaque mot est comparée**. Sur grand écran, tous doivent être au même endroit, à 2 ou 3 pixels près. Sur mobile, aucun mot ne doit manquer ni dépasser, et ce qui passe en dessous sur la page doit passer en dessous dans le mail. Il y a aussi une page pour chacun de [ces frameworks CSS](guide.md#avec-un-framework-css), dans `test/frameworks/`.
 - **`bun test`** : les calculs, les règles, la cascade et les erreurs. Il vérifie aussi cette documentation : ses exemples, ses liens, et que les deux langues ont la même structure.
 
 L'ancien Outlook ne s'installe pas dans une CI. Le résultat a été contrôlé avec un simulateur (`@hyper-elements/email-clients`), **pas encore avec le vrai logiciel**. Avant d'envoyer un mail important, fais un envoi de test.

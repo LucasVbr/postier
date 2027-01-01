@@ -154,7 +154,42 @@ try {
 <p>Hello!</p>
 ```
 
-**Forget `position`, `float` and negative margins.** A `flex` or a `grid` almost always does the job.
+**Forget `position` and `float`.** A `flex` or a `grid` almost always does the job.
+
+### With a CSS framework
+
+You can use one instead of writing your own CSS. Install it from npm, link it, and translate the page with `translateFile()` or the command line:
+
+```bash
+bun add bootstrap
+```
+
+```xml
+<link rel="stylesheet" href="bootstrap/dist/css/bootstrap.css">
+```
+
+These ones are tested, each with a page that is compared with its email:
+
+| Framework | Stylesheet |
+|---|---|
+| Bootstrap 5 | `bootstrap/dist/css/bootstrap.css` |
+| Bulma 1 | `bulma/css/bulma.css` |
+| Foundation 6 | `foundation-sites/dist/css/foundation.css` |
+| Milligram | `milligram/dist/milligram.css` |
+| Open Props | `open-props/open-props.min.css` |
+| Pico 2 | `@picocss/pico/css/pico.css` |
+| Simple.css | `simpledotcss/simple.css` |
+| Tailwind 4, daisyUI 5 | The file that Tailwind builds from your page |
+| Water.css | `water.css/out/water.css` |
+
+With Tailwind, build the CSS first:
+
+```bash
+bunx @tailwindcss/cli -i input.css -o mail.css
+bun run postier mail.html -o result.html
+```
+
+What a framework does with JavaScript (menus, dialogs), with `:hover` or with `position` has no place in an email. Warnings about it are normal.
 
 ## 6. Recipes
 

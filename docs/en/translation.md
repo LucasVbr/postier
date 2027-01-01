@@ -129,7 +129,7 @@ Becomes:
             <div style="margin:0;…">Total</div>
           </td>
           <td width="491" class="p1" style="width:491px;font-size:0;line-height:0">&nbsp;</td>
-          <td width="41" valign="top" style="width:41px;white-space:nowrap">
+          <td width="41" align="right" valign="top" style="width:41px;white-space:nowrap">
             <div style="margin:0;font-family:Times, serif;font-size:16px;font-weight:bold;color:#7c3aed">24 €</div>
           </td>
         </tr>
@@ -206,17 +206,19 @@ Becomes:
 
 ### The rest of the work
 
-- **Variables**: each `var(--x)` is replaced by its value, or by its fallback. An unknown variable is an error.
+- **Variables**: each `var(--x)` is replaced by its value, or by its fallback. Children receive the result, and `@property` is followed. With an unknown variable, the property goes back to its starting value, as in a browser, and postier warns you.
 - **Shorthands**: `padding: 8px 12px` becomes four properties, `flex: 1` becomes three. The rules then have a single form to read.
 - **Inheritance**: `color` or `font-size` go down to the children, `padding` and `background` don't.
 - **Units**: `em`, `rem`, `%`, `pt`, `calc()`, `min()`, `max()` and `clamp()` become pixels.
 - **`light-dark(light, dark)`**: the right color is kept, following `color-scheme`. The email gets a dark mode without any media query to write.
 - **Nested CSS**: `.card { h2 { … } }` is flattened.
-- **`@supports`**: its content is read, because postier does the work of a modern browser. `@supports not` is ignored.
+- **`@supports`**: postier answers like a modern browser.
+- **Old browsers**: `:-moz-…`, `display: -ms-flexbox` and the like are skipped without a word, as modern browsers do.
+- **`vw`** in a font size is computed for each screen: 1024 px wide for a computer.
 
 ### Colors
 
-`hsl()`, `oklch()` and the others become `#rrggbb`, the only form understood everywhere, along with names such as `white`.
+`hsl()`, `oklch()`, `color-mix()` and the others become `#rrggbb`, the only form understood everywhere, along with names such as `white`.
 
 Old Outlook has no transparency. So postier **blends the color with the background** behind it. White at 50% on black becomes a gray:
 
@@ -506,7 +508,7 @@ Becomes:
   @media (max-width: 599px) {
     .p3{width:auto!important}
   }
-  @media (max-width: 516px) {
+  @media (max-width: 515px) {
     .p1{display:block!important;width:100%!important;box-sizing:border-box!important}
     .p2{display:block!important;width:100%!important;height:16px!important}
     .p3{display:none!important}
@@ -536,6 +538,49 @@ Becomes:
 ```
 
 Below 516 px, even two items no longer fit: they all go below one another.
+
+To find this width, postier cuts the lines again for narrower and narrower screens, until the result changes. Columns in `%` shrink with the row, so they never stack by themselves: only a media query can do it, such as `col-md-6` in Bootstrap.
+
+### Negative margins on a row
+
+Most frameworks build their columns this way: each one has 12 px on both sides, and the row has margins of −12 px to hide the space at the two ends. An email can't go out of its parent, so postier **takes that space off the first and last columns** instead:
+
+```html
+<style>
+  .row { display: flex; margin: 0 -12px }
+  .col { width: 50%; padding: 0 12px; box-sizing: border-box }
+</style>
+<div class="row"><div class="col">A</div><div class="col">B</div></div>
+```
+
+Becomes:
+
+```html
+<table … width="100%">
+  <tr>
+    <td width="300" valign="top" style="width:300px">
+      <table … width="100%">
+        <tr>
+          <td style="padding:0 12px 0 0">
+            <div style="margin:0;…">A</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+    <td width="300" valign="top" style="width:300px">
+      <table … width="100%">
+        <tr>
+          <td style="padding:0 0 0 12px">
+            <div style="margin:0;…">B</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+```
+
+A block with negative margins at the top, at the bottom or on the sides of its parent works too, such as the header of a card that touches its edges: the padding of the parent goes to its children. Everywhere else, a negative margin is an error.
 
 ### `display: grid`
 
@@ -816,6 +861,8 @@ A "mobile first" page, with `min-width`, gives the same result: postier always s
 - the background, the border and the `padding`;
 - `display: none`, to hide an element.
 
+The rest stays the same on every screen, with a warning: the margins between blocks, `justify-content`, and a number of columns that goes from 4 to 2 (they go to one column).
+
 ### Dark mode
 
 It works the same way, with `light-dark()` or a media query:
@@ -957,7 +1004,7 @@ CSS that applies to no element is not checked: you can reuse a larger stylesheet
 | `justify-items`, `justify-self` | An aligned table in the cell |
 | `width`, `min-width`, `max-width`, `box-sizing` | Widths in pixels |
 | `height`, `min-height` | The height of the cell |
-| `margin` (unless negative), `padding` | Empty spaces, and the `padding` of cells |
+| `margin`, `padding` | Empty spaces, and the `padding` of cells |
 | `background`, `border` | The style of the cell, with `bgcolor` |
 | `color`, `font`, `line-height`, `letter-spacing`, `text-align`, `text-transform`, `text-decoration`, `white-space` | The style of each text |
 | Variables, `calc()`, `min()`, `max()`, `clamp()` | Computed values |
@@ -973,9 +1020,9 @@ Clients that don't know them ignore them, without breaking the layout: `border-r
 | `position: absolute`, `fixed`, `sticky` | `flex` or `grid` |
 | `float` | `flex` |
 | `transform` | An image |
-| `grid-template-areas`, `grid-row`, `grid-auto-flow: column` or `dense` | `grid-column` |
-| Negative margins | Rework the spacing |
-| `vw`, `vh` | `%` or `px` |
+| `grid-template-areas`, `grid-row`, `grid-auto-flow: dense` | `grid-column` |
+| Negative margins, except to cancel a `padding` | Rework the spacing |
+| `vw`, `vh` (`vw` is fine in a font size) | `%` or `px` |
 | `direction: rtl`, `dir="rtl"` | Not possible yet |
 
 ### Ignored, with a warning
@@ -1045,10 +1092,10 @@ To add a property:
 4. add a test, and a case in `test/pages/` to compare it with the browser;
 5. run `bun run docs` if an example of the documentation changes.
 
-Take `text-shadow`. Children receive it, so it goes in `INHERITED`. Its starting value is `none`, to put in `INITIAL`. It is a text style, so one line is enough in `textCss()`, in `src/rules/text.ts`:
+Take `text-transform`. Children receive it, so it goes in `INHERITED`. Its starting value is `none`, to put in `INITIAL`. It is a text style, so one line is enough in `textCss()`, in `src/rules/text.ts`:
 
 ```ts
-'text-shadow': style.get('text-shadow'),
+'text-transform': style.get('text-transform'),
 ```
 
 The rest comes for free: the cascade, the variables, and even the change on phones, because `vary()` compares what `textCss()` returns on each screen.
@@ -1057,14 +1104,14 @@ The rest comes for free: the cascade, the variables, and even the change on phon
 
 ```mermaid
 flowchart LR
-  P["test/pages/*.html"] --> C1["Chromium"]
+  P["test/pages/*.html<br>test/frameworks/*.html"] --> C1["Chromium"]
   P --> T(["postier"]) --> C2["Chromium"]
   C1 --> W1["position of<br>each word"]
   C2 --> W2["position of<br>each word"]
   W1 & W2 --> Q{"Same?"}
 ```
 
-- **`bun run compare`**: the most important test, shown in the diagram. Each page is displayed next to its email, and **the position of each word is compared**. On a large screen, they must all be in the same place, within 2 or 3 pixels. On a phone, no word may be missing or stick out.
+- **`bun run compare`**: the most important test, shown in the diagram. Each page is displayed next to its email, and **the position of each word is compared**. On a large screen, they must all be in the same place, within 2 or 3 pixels. On a phone, no word may be missing or stick out, and what goes below on the page must go below in the email. This includes a page for each of [these CSS frameworks](guide.md#with-a-css-framework), in `test/frameworks/`.
 - **`bun test`**: the computations, the rules, the cascade and the errors. It also checks this documentation: its examples, its links, and that both languages have the same structure.
 
 Old Outlook can't be installed in a CI. The result was checked with a simulator (`@hyper-elements/email-clients`), **not with the real software yet**. Before sending an important email, do a test send.

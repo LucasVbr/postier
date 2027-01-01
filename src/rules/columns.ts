@@ -16,6 +16,8 @@ export type Placed = {
   flexible?: boolean;
   /** The width comes from its text: it must not wrap if our estimate is a bit short */
   fits?: boolean;
+  /** Its content touches the right side of its cell */
+  toEnd?: boolean;
   /** `align-self`, or `align-items` of the container */
   align: string;
   /** `justify-self` in a grid */
@@ -58,7 +60,7 @@ export function columns(items: Placed[], context: Context, stacking: Stacking, m
   return {kind: 'columns', cells};
 }
 
-function cell({width, fits, align, justify}: Placed, item: WebBox, context: Context, stacking: Stacking, shrinks: [string, Css][]): Cell {
+function cell({width, fits, align, justify, toEnd}: Placed, item: WebBox, context: Context, stacking: Stacking, shrinks: [string, Css][]): Cell {
   const stretch = /^(normal|stretch|auto)$/.test(align);
   const blocks = layoutBlock(item, {...context, width}, justify && !/^(normal|stretch|auto)$/.test(justify) ? {fit: true, align: justify} : {item: true});
   const children: Block[] = blocks.blocks;
@@ -76,16 +78,18 @@ function cell({width, fits, align, justify}: Placed, item: WebBox, context: Cont
     only.paintClass = '';
   }
 
-  const stacked: Css = {display: 'block', width: '100%', 'box-sizing': 'border-box'};
+  const stacked: Css = {display: 'block', width: '100%', 'box-sizing': 'border-box', ...(toEnd ? {'text-align': 'left'} : {})};
   const hides = vary(item, context, (style): Css => (style.get('display') === 'none' ? {display: 'none'} : {}), []);
   const className = [context.responsive.className([...shrinks, ...stacking.map(([query]): [string, Css] => [query, stacked])]), paintClass, hides].filter(Boolean).join(' ');
 
+  const nowrap = Boolean(fits) && width <= 280 && !item.children.some(isBlock);
   return {
     kind: 'cell',
     width,
+    align: toEnd && nowrap && children.every(({kind}) => kind === 'text') ? 'right' : undefined,
     valign: toValign(align) satisfies Valign,
     paint: painted,
-    nowrap: Boolean(fits) && width <= 280 && !item.children.some(isBlock),
+    nowrap,
     children,
     className,
   };

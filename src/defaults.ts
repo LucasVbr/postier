@@ -49,11 +49,11 @@ export const SUPPORTED = new Set([
   'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis', 'order', 'row-gap', 'column-gap',
   'align-items', 'align-self', 'justify-content', 'justify-items', 'justify-self',
   'grid-template-columns', 'grid-column-start', 'grid-column-end', 'grid-auto-flow', 'grid-template-rows', 'grid-auto-rows',
-  'text-decoration', 'vertical-align', 'border-collapse', 'border-spacing',
+  'text-decoration', 'vertical-align', 'border-collapse', 'border-spacing', 'table-layout',
 ]);
 
 /** Copied as they are: clients that don't know them ignore them, and the layout stays right */
 export const COPIED = new Set(['border-radius', 'box-shadow', 'opacity', 'overflow']);
 
 /** Ignored without a word: they have no visible effect on a mail, or only repeat another property */
-export const SILENT = /^(-webkit-|-moz-|-ms-|mso-|font-display|font-synthesis|font-feature-settings|font-kerning|text-rendering|text-wrap|text-size-adjust|appearance|cursor|tab-size|hyphens|align-content|isolation|user-select|pointer-events|list-style-position|table-layout|unicode-bidi|font-stretch|font-variant|font-optical-sizing|accent-color|scroll-|print-|line-break)/;
+export const SILENT = /^(-webkit-|-moz-|-ms-|-o-|mso-|font-display|font-synthesis|font-feature-settings|font-kerning|text-rendering|text-wrap|text-size-adjust|appearance|cursor|tab-size|hyphens|align-content|isolation|user-select|pointer-events|list-style-position|unicode-bidi|font-stretch|font-variant|font-optical-sizing|accent-color|scroll-|scrollbar-|font-variation-settings|interpolate-size|print-|line-break)/;

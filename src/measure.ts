@@ -56,7 +56,7 @@ function inlineWidth(nodes: WebNode[], style: Style, mode: Mode): number {
 export function contentWidth(box: WebBox, mode: Mode, ignoreWidth = false): number {
   const {style, children} = box;
   const margins = style.px('margin-left') * Number(style.get('margin-left') !== 'auto') + style.px('margin-right') * Number(style.get('margin-right') !== 'auto');
-  const fixed = (ignoreWidth && box.tag !== 'img') || style.get('width').endsWith('%') ? undefined : style.length('width');
+  const fixed = (ignoreWidth && box.tag !== 'img') || style.get('width').includes('%') ? undefined : style.length('width');
   if (fixed !== undefined) return outerWidth(style, fixed) + margins;
   if (box.tag === 'img') return margins;
 

@@ -154,7 +154,42 @@ try {
 <p>Bonjour !</p>
 ```
 
-**Oublie `position`, `float` et les marges négatives.** Un `flex` ou une `grid` fait presque toujours l'affaire.
+**Oublie `position` et `float`.** Un `flex` ou une `grid` fait presque toujours l'affaire.
+
+### Avec un framework CSS
+
+Tu peux en utiliser un au lieu d'écrire ton CSS. Installe-le avec npm, relie-le à ta page, et traduis la page avec `translateFile()` ou la ligne de commande :
+
+```bash
+bun add bootstrap
+```
+
+```xml
+<link rel="stylesheet" href="bootstrap/dist/css/bootstrap.css">
+```
+
+Ceux-ci sont testés, chacun avec une page comparée à son mail :
+
+| Framework | Feuille de style |
+|---|---|
+| Bootstrap 5 | `bootstrap/dist/css/bootstrap.css` |
+| Bulma 1 | `bulma/css/bulma.css` |
+| Foundation 6 | `foundation-sites/dist/css/foundation.css` |
+| Milligram | `milligram/dist/milligram.css` |
+| Open Props | `open-props/open-props.min.css` |
+| Pico 2 | `@picocss/pico/css/pico.css` |
+| Simple.css | `simpledotcss/simple.css` |
+| Tailwind 4, daisyUI 5 | Le fichier que Tailwind construit à partir de ta page |
+| Water.css | `water.css/out/water.css` |
+
+Avec Tailwind, construis d'abord le CSS :
+
+```bash
+bunx @tailwindcss/cli -i input.css -o mail.css
+bun run postier mail.html -o resultat.html
+```
+
+Ce qu'un framework fait avec du JavaScript (menus, fenêtres), avec `:hover` ou avec `position` n'a pas sa place dans un mail. Les avertissements à ce sujet sont normaux.
 
 ## 6. Recettes
 
