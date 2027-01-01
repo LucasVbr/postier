@@ -2,7 +2,7 @@ import type {Css, Text} from '../mail.ts';
 import type {Style} from '../style.ts';
 import {writeSides} from '../values.ts';
 import {isHidden, type WebBox, type WebNode} from '../web.ts';
-import {color, padding, paint} from './box.ts';
+import {checkMargins, color, padding, paint, shadow} from './box.ts';
 import {vary, type Context} from './context.ts';
 import {attributes, css, escape, escapeAttribute} from './html.ts';
 
@@ -13,7 +13,7 @@ export function textCss(style: Style, behind: string): Css {
   const height = style.get('line-height');
   const lines = height === 'normal' ? undefined : /^[.\d]+$/.test(height) ? Number(height) * style.fontSize : style.px('line-height');
   return {
-    'font-family': style.get('font-family').replaceAll('"', "'"),
+    'font-family': style.get('font-family').replaceAll('"', "'").replace(/\s+/g, ' '),
     'font-size': `${round(style.fontSize)}px`,
     'line-height': lines === undefined ? 'normal' : `${round(lines)}px`,
     'font-weight': style.get('font-weight'),
@@ -23,7 +23,7 @@ export function textCss(style: Style, behind: string): Css {
     'letter-spacing': style.get('letter-spacing') === 'normal' ? 'normal' : `${round(style.px('letter-spacing'))}px`,
     'text-transform': style.get('text-transform'),
     'text-decoration': style.get('text-decoration'),
-    'text-shadow': style.get('text-shadow'),
+    'text-shadow': shadow(style, 'text-shadow'),
     // The spaces and line breaks of `pre` are written in the text itself
     'white-space': style.get('white-space') === 'nowrap' ? 'nowrap' : 'normal',
     'overflow-wrap': style.has('overflow-wrap') ? style.get('overflow-wrap') : 'normal',
@@ -97,6 +97,7 @@ export function inlineHtml(nodes: WebNode[], around: Style, context: Context, pr
       const spaces = padding(style);
       if (spaces.some(Boolean)) own.padding = writeSides(spaces);
       // On the web too, a plain inline element only has margins on its sides
+      checkMargins(style, context.width, ['left', 'right']);
       const margins = (['top', 'right', 'bottom', 'left'] as const).map((side, i) =>
         style.get(`margin-${side}`) === 'auto' || (i % 2 === 0 && style.get('display') === 'inline') ? 0 : Math.round(style.px(`margin-${side}`, context.width)));
       if (margins.some(Boolean)) own.margin = writeSides(margins);

@@ -37,10 +37,18 @@
     "parse5-htmlparser2-tree-adapter": "^8.0.2"
   },
   "devDependencies": {
+    "@picocss/pico": "^2.1.1",
     "@types/bun": "^1.5.0",
     "@types/css-tree": "^3.2.0",
+    "bootstrap": "^5.3.9",
+    "bulma": "^1.0.4",
+    "foundation-sites": "^6.9.0",
+    "milligram": "^1.4.1",
+    "open-props": "^1.7.23",
     "playwright": "^1.66.1",
-    "typescript": "^7.1.2"
+    "simpledotcss": "^2.3.10",
+    "typescript": "^7.1.2",
+    "water.css": "^2.1.1"
   },
   "repository": {
     "type": "git",

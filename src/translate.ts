@@ -73,7 +73,7 @@ export function translatePage(html: string, {css, width = 600, onWarning}: Optio
   const browser = readSheet(BROWSER_CSS, {source: 'browser', line: 1}, new SheetReader(new Problems()));
   const variants = findScreens(sheets, DESKTOP);
   const styles = [{width: DESKTOP, dark: false}, ...variants.map(({screen}) => screen)].map((screen) =>
-    computeStyles(root, browser, sheets, screen, locate, problems, true),
+    computeStyles(root, browser, sheets, screen, locate, problems, true, reader.properties),
   );
   const body = find(['body'])[0]!;
   const page = readWeb(body, styles, locate, problems);

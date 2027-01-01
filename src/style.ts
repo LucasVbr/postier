@@ -61,7 +61,7 @@ export class Style {
   }
 
   get(property: string): string {
-    return this.values.get(property)?.value ?? INITIAL[property] ?? (/^(margin|padding)-/.test(property) ? '0' : 'auto');
+    return this.values.get(property)?.value ?? INITIAL[property] ?? (/^(margin|padding)-/.test(property) ? '0' : /^border-.*-color$/.test(property) ? 'currentcolor' : /^border-.*-style$/.test(property) ? 'none' : 'auto');
   }
 
   at(property: string): At {
@@ -72,6 +72,8 @@ export class Style {
   length(property: string, percent = 0): number | undefined {
     const value = this.get(property);
     if (/^(auto|none|normal|content|(fit|min|max)-content|stretch)$/.test(value)) return undefined;
+    // A percentage of a height that nobody gave is the same as `auto`
+    if (/^(min-)?height$/.test(property) && /^[.\d]+%$/.test(value)) return undefined;
     const pixels = toPixels(value, {em: this.fontSize, rem: this.rootSize, percent});
     if (pixels === undefined) this.problems.add('error', `"${property}: ${value}" cannot be converted to pixels`, this.at(property));
     return pixels;
@@ -89,6 +91,13 @@ export class Style {
 
   entries() {
     return [...this.values].map(([property, {value}]) => [property, value] as const);
+  }
+
+  /** The same style, with other values */
+  with(changes: Record<string, string>) {
+    const values = new Map(this.values);
+    for (const [property, value] of Object.entries(changes)) values.set(property, {value, at: this.at(property)});
+    return new Style(values, this.variables, this.fontSize, this.rootSize, this.problems);
   }
 
   /** The style of a box that CSS creates by itself around loose text */
@@ -117,6 +126,8 @@ function expand(property: string, value: string): [string, string][] {
     const sides = property.startsWith('border-inline') ? ['left', 'right'] : ['top', 'bottom'];
     return sides.flatMap((side) => expand(property.replace(/inline|block/, side), value));
   }
+  const corner = /^border-(start|end)-(start|end)-radius$/.exec(property);
+  if (corner) return [[`border-${corner[1] === 'start' ? 'top' : 'bottom'}-${corner[2] === 'start' ? 'left' : 'right'}-radius`, value]];
   const parts = split(value);
   const [first = '', second] = parts;
   const both = (names: [string, string]): [string, string][] => [
@@ -125,7 +136,11 @@ function expand(property: string, value: string): [string, string][] {
   ];
 
   if (/^(inherit|initial|unset|revert)$/.test(value)) {
-    const names = [...SUPPORTED].filter((name) => name.startsWith(`${property}-`));
+    const part = /^border-(width|style|color)$/.exec(property)?.[1];
+    const names = part ? SIDES.map((side) => `border-${side}-${part}`)
+      : property === 'flex' ? ['flex-grow', 'flex-shrink', 'flex-basis']
+      : property === 'gap' ? ['row-gap', 'column-gap']
+      : [...SUPPORTED].filter((name) => name.startsWith(`${property}-`) && !/^border-(collapse|spacing)$/.test(name));
     if (property === 'font') names.push('line-height');
     return names.length > 0 ? names.map((name) => [name, value]) : [[property, value]];
   }
@@ -259,17 +274,17 @@ function check(property: string, value: string): [level: 'error' | 'warning', me
   if (/^grid-(area|template|template-areas|row|row-start|row-end)$/.test(property) || property === 'grid') {
     return value === 'auto' || value === 'none' ? undefined : ['error', `${text} is not supported: place items with grid-column`];
   }
-  if (/^margin-/.test(property) && /^-/.test(value)) return ['error', `${text} is impossible in a mail: margins can't be negative`];
   if (property === 'display' && !/^(none|block|inline|inline-block|flow-root|list-item|flex|inline-flex|grid|inline-grid|table.*)$/.test(value)) {
     return ['error', `${text} is not supported`];
   }
-  if (/^grid-auto-flow$/.test(property) && value !== 'row') return ['error', `${text} is not supported`];
+  if (/^grid-auto-flow$/.test(property) && !/^(row|column)$/.test(value)) return ['error', `${text} is not supported`];
   if (/^grid-(template|auto)-rows$/.test(property) && !/^(auto|none|min-content|max-content|1fr)$/.test(value)) {
     return ['warning', `${text} is ignored: rows follow their content`];
   }
   if (property === 'direction' && value === 'rtl') return ['error', `${text} is not supported yet: postier only writes from left to right`];
   if (/^(z-index|visibility)$/.test(property)) return ['warning', `${text} is ignored`];
   if (SUPPORTED.has(property) || COPIED.has(property) || /^border-.*radius$/.test(property) || SILENT.test(property)) return undefined;
+  if (/^(none|normal|auto|0)$/.test(value)) return undefined;
   return ['warning', `${text} is ignored: it has no equivalent in a mail`];
 }
 
@@ -287,8 +302,11 @@ function replaceVariables(value: string, variables: Map<string, string>, seen: s
     if (value[end] === '(') depth++;
     if (value[end] === ')') depth--;
   }
-  const [name = '', ...fallback] = split(value.slice(start + 4, end - 1), ',');
-  const found = seen.includes(name) ? undefined : (variables.get(name) ?? (fallback.length > 0 ? fallback.join(', ') : undefined));
+  const inside = value.slice(start + 4, end - 1);
+  const comma = inside.indexOf(',');
+  const name = (comma < 0 ? inside : inside.slice(0, comma)).trim();
+  // `var(--x,)` is a variable with an empty fallback
+  const found = seen.includes(name) ? undefined : (variables.get(name) ?? (comma < 0 ? undefined : inside.slice(comma + 1).trim()));
   const result = found === undefined ? undefined : replaceVariables(found, variables, [...seen, name]);
   return result === undefined ? undefined : replaceVariables(value.slice(0, start) + result + value.slice(end), variables, seen);
 }
@@ -310,6 +328,8 @@ function pickColors(value: string, scheme: string, dark: boolean): string {
 
 const isElement = (node: {type: string}): node is Element => node.type === 'tag' || node.type === 'style' || node.type === 'script';
 
+type Registered = Map<string, {inherits: boolean; initial?: string}>;
+
 /** Computes the style of every element, for one screen */
 export function computeStyles(
   root: Element,
@@ -319,19 +339,21 @@ export function computeStyles(
   locate: (element: Element) => At,
   problems: Problems,
   report: boolean,
+  registered: Registered = new Map(),
 ): Map<Element, Style> {
   const styles = new Map<Element, Style>();
   const inline = new Map<Element, Declaration[]>();
   const order = (origin: number, declaration: Declaration) => origin + (declaration.important ? 10 : 0);
 
-  function compute(element: Element, parent?: Style) {
+  /** `isSet`: a parent has a font size in pixels, and not only the default one or a part of it */
+  function compute(element: Element, parent?: Style, isSet = false) {
     // The cascade: origin and importance first, then specificity, then the order
     const found: {weight: number; layer: number[]; specificity: number; declaration: Declaration}[] = [];
     const collect = (rules: Rule[], origin: number) => {
       for (const rule of rules) {
         if (!applies(rule, screen) || !rule.matches(element)) continue;
         if (rule.ignored) {
-          if (report) problems.add('warning', rule.ignored.message, rule.ignored.at);
+          if (report) problems.add(rule.ignored.level, rule.ignored.message, rule.ignored.at);
           continue;
         }
         for (const declaration of rule.declarations) {
@@ -355,8 +377,30 @@ export function computeStyles(
     });
 
     const variables = new Map(parent?.variables);
-    for (const {declaration} of found) {
-      if (declaration.property.startsWith('--')) variables.set(declaration.property, declaration.value);
+    for (const [name, {inherits, initial}] of registered) {
+      if (inherits && variables.has(name)) continue;
+      if (initial === undefined) variables.delete(name);
+      else variables.set(name, initial);
+    }
+    const local = new Set<string>();
+    for (const {declaration: {property, value}} of found) {
+      if (!property.startsWith('--')) continue;
+      if (/^(initial|unset|revert)$/.test(value)) {
+        const before = value === 'initial' ? undefined : parent?.variables.get(property);
+        if (before === undefined) variables.delete(property);
+        else variables.set(property, before);
+        local.delete(property);
+      } else if (value !== 'inherit') {
+        variables.set(property, value);
+        local.add(property);
+      }
+    }
+    // Children receive the result: `--a: var(--b)` keeps the `--b` of the element that declares it
+    const declared = new Map(variables);
+    for (const name of local) {
+      const value = replaceVariables(declared.get(name)!, declared, [name]);
+      if (value === undefined) variables.delete(name);
+      else variables.set(name, value);
     }
 
     const schemes = found.filter(({declaration}) => declaration.property === 'color-scheme');
@@ -369,26 +413,41 @@ export function computeStyles(
       }
     }
     const inherited = new Map(values);
+    const unset = (property: string) => {
+      if (inherited.has(property)) values.set(property, inherited.get(property)!);
+      else values.delete(property);
+    };
 
+    const touched = new Set<string>();
     for (const {declaration} of found) {
       const {property: name, at} = declaration;
       if (name.startsWith('--')) continue;
       const replaced = replaceVariables(declaration.value, variables);
-      if (replaced === undefined) {
-        if (report) problems.add('error', `"${name}: ${declaration.value}" uses a variable that does not exist`, at);
+      if (!replaced) {
+        // As in a browser: the property goes back to its starting value. An empty variable does it on purpose.
+        if (report && replaced === undefined) problems.add('warning', `"${name}: ${declaration.value}" is ignored: it uses a variable that does not exist`, at);
+        for (const [property] of expand(name, 'unset')) unset(property);
         continue;
       }
+      // Browsers skip the values they don't know, such as `display: -ms-flexbox`
+      if (/^-(webkit|moz|ms|o)-/.test(replaced) && !name.startsWith('-')) continue;
+
       const value = pickColors(replaced, scheme, screen.dark);
       for (const [property, text] of expand(name, value)) {
-        const problem = report ? check(property, text) : undefined;
-        if (problem) problems.add(problem[0], problem[1], at);
-
+        touched.add(property);
         if (text === 'inherit') values.set(property, {value: parent?.get(property) ?? INITIAL[property] ?? 'auto', at});
         else if (text === 'initial') values.delete(property);
-        else if (text === 'unset' || text === 'revert') {
-          if (inherited.has(property)) values.set(property, inherited.get(property)!);
-          else values.delete(property);
-        } else values.set(property, {value: text, at});
+        else if (text === 'unset' || text === 'revert') unset(property);
+        else if (property === 'color') values.set(property, {value: text.replace(/currentcolor/gi, parent?.get('color') ?? INITIAL.color!), at});
+        else values.set(property, {value: text, at});
+      }
+    }
+    // Only what remains at the end counts
+    if (report) {
+      for (const property of touched) {
+        const found = values.get(property);
+        const problem = found && found !== inherited.get(property) ? check(property, found.value) : undefined;
+        if (problem) problems.add(problem[0], problem[1], found!.at);
       }
     }
 
@@ -401,25 +460,40 @@ export function computeStyles(
       fontSize =
         FONT_SIZES[size.value] ??
         (size.value === 'larger' ? parentSize * 1.2 : size.value === 'smaller' ? parentSize / 1.2 : undefined) ??
-        toPixels(size.value, {em: parentSize, rem: rootSize, percent: parentSize}) ??
+        toPixels(size.value, {em: parentSize, rem: rootSize, percent: parentSize, vw: screen.width / 100}) ??
         parentSize;
-      if (report && FONT_SIZES[size.value] === undefined && !/^(larger|smaller)$/.test(size.value) && toPixels(size.value, {em: 1, rem: 1, percent: 1}) === undefined) {
+      if (report && FONT_SIZES[size.value] === undefined && !/^(larger|smaller)$/.test(size.value) && toPixels(size.value, {em: 1, rem: 1, percent: 1, vw: 1}) === undefined) {
         problems.add('error', `"font-size: ${size.value}" cannot be converted to pixels`, size.at);
       }
       values.set('font-size', {value: `${fontSize}px`, at: size.at});
+    }
+
+    // Browsers have another default size for `monospace`: 13 px instead of 16
+    isSet ||= Boolean(size && size !== inherited.get('font-size') && /\d(px|pt|rem)|\(/i.test(size.value));
+    const isMono = (family?: string) => family?.trim() === 'monospace';
+    const family = values.get('font-family')?.value;
+    if (!isSet && isMono(family) !== isMono(parent?.get('font-family'))) {
+      fontSize *= isMono(family) ? 13 / 16 : 16 / 13;
+      values.set('font-size', {value: `${fontSize}px`, at: values.get('font-family')!.at});
     }
 
     // Children inherit the computed length, except for a line height without unit
     for (const property of ['line-height', 'letter-spacing']) {
       const current = values.get(property);
       if (!current || current.value === 'normal' || /^[.\d]+$/.test(current.value)) continue;
+      // `calc(1.5 / 1)` has no unit either
+      if (property === 'line-height' && !/\d(%|[a-z])/i.test(current.value)) {
+        const number = toPixels(current.value, {em: 0, rem: 0, percent: 0});
+        if (number !== undefined) values.set(property, {value: String(number), at: current.at});
+        continue;
+      }
       const pixels = toPixels(current.value, {em: fontSize, rem: rootSize, percent: fontSize});
       if (pixels !== undefined) values.set(property, {value: `${pixels}px`, at: current.at});
     }
 
     const style = new Style(values, variables, fontSize, element === root ? fontSize : rootSize, problems);
     styles.set(element, style);
-    for (const child of element.children) if (isElement(child)) compute(child, style);
+    for (const child of element.children) if (isElement(child)) compute(child, style, isSet);
   }
 
   compute(root);

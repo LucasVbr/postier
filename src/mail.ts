@@ -46,6 +46,7 @@ export type Frame = {
 export type Cell = {
   kind: 'cell';
   width: number;
+  align?: Align;
   valign: Valign;
   paint: Css;
   nowrap: boolean;

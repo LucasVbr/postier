@@ -96,7 +96,7 @@ function row({cells}: Columns): string {
     if (cell.kind === 'gap') return `    <td width="${cell.width}"${classes(cell.className)}${css({width: `${cell.width}px`, 'font-size': '0', 'line-height': '0'})}>&nbsp;</td>`;
     const style = {width: `${cell.width}px`, ...(cell.nowrap ? {'white-space': 'nowrap'} : {}), ...cell.paint};
     return [
-      `    <td width="${cell.width}" valign="${cell.valign}"${background(cell.paint)}${classes(cell.className)}${css(style)}>`,
+      `    <td width="${cell.width}"${cell.align ? ` align="${cell.align}"` : ''} valign="${cell.valign}"${background(cell.paint)}${classes(cell.className)}${css(style)}>`,
       indent(indent(indent(generateBlocks(cell.children)))),
       '    </td>',
     ].join('\n');

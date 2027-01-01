@@ -3,10 +3,10 @@ import {contentWidth} from '../measure.ts';
 import type {Style} from '../style.ts';
 import {writeSides} from '../values.ts';
 import {isAtomic, isBlank, isBlock, isHidden, type WebBox, type WebNode} from '../web.ts';
-import {borderWidth, edges, outerWidth, padding, paint, toValign} from './box.ts';
+import {borderWidth, checkMargins, edges, outerWidth, padding, paint, toValign} from './box.ts';
 import {columns, type Placed} from './columns.ts';
 import {hidden, vary, type Context} from './context.ts';
-import {layoutFlex} from './flex.ts';
+import {isRow, layoutFlex, readPull} from './flex.ts';
 import {layoutGrid} from './grid.ts';
 import {attributes, css as toCss} from './html.ts';
 import {rawBlock} from './raw.ts';
@@ -63,11 +63,28 @@ export function layoutFlow(nodes: WebNode[], owner: WebBox, context: Context): F
   return {blocks, top: first ?? 0, bottom: margin};
 }
 
+const lineHeight = (style: Style) => {
+  const value = style.get('line-height');
+  return value === 'normal' ? style.fontSize * 1.15 : /^[.\d]+$/.test(value) ? Number(value) * style.fontSize : style.px('line-height');
+};
+
+/** Height of a box with one line of text */
+function boxHeight(style: Style, width: number): number {
+  const {top, bottom} = edges(style, width);
+  const size = style.length('height') ?? style.length('min-height') ?? 0;
+  return Math.max(lineHeight(style) + top + bottom, style.get('box-sizing') === 'border-box' ? size : size + top + bottom);
+}
+
 /** Rule for `inline-block`: buttons or images on the same line */
 function layoutLine(nodes: WebNode[], boxes: WebBox[], owner: WebBox, context: Context): Block[] {
   const align = toAlign(owner.style.get('text-align'));
   const withMargins = (flow: Flow) => [...spacer(flow.top), ...flow.blocks, ...spacer(flow.bottom)];
-  if (boxes.length === 1) return withMargins(layoutBlock(boxes[0]!, context, {fit: true, align}));
+  if (boxes.length === 1) {
+    // A small box, such as a badge, sits at the bottom of a line that is as tall as the text around
+    const [box] = boxes as [WebBox];
+    const missing = box.tag === 'img' || box.children.some(isBlock) ? 0 : Math.round(lineHeight(owner.style) - boxHeight(box.style, context.width));
+    return [...spacer(missing), ...withMargins(layoutBlock(box, context, {fit: true, align}))];
+  }
 
   const space = nodes.some(isBlank) ? Math.round(owner.style.fontSize * 0.25) : 0;
   const widths = boxes.map((box) => Math.min(box.tag === 'img' ? imageWidth(box, context) : contentWidth(box, 'max'), context.width));
@@ -100,6 +117,14 @@ export function layoutBlock(box: WebBox, context: Context, options: Options = {}
     context.problems.add('error', 'an element hidden on large screens and shown on small ones is not supported', box.at);
     return {blocks: [], top: 0, bottom: 0};
   }
+  if (!isRow(style)) {
+    checkMargins(style, context.width);
+    for (const variant of box.variants) {
+      for (const property of ['margin-top', 'margin-bottom']) {
+        if (Math.abs(variant.px(property, context.width) - style.px(property, context.width)) >= 4 && variant.get('display') !== 'none') variant.report('warning', `"${property}: ${variant.get(property)}" is ignored: the space between blocks is the same on every screen`, property);
+      }
+    }
+  }
   if (tag === 'img') return {blocks: [imageBlock(box, context, options)], top, bottom};
   if (isButton(box) && !context.link) return {blocks: [buttonBlock(box, context, options)], top, bottom};
 
@@ -112,11 +137,63 @@ export function layoutBlock(box: WebBox, context: Context, options: Options = {}
   return layoutContainer(box, tag === 'a' && box.attributes.href ? {...context, link: box} : context, options, top, bottom);
 }
 
-function layoutContainer(box: WebBox, context: Context, options: Options, top: number, bottom: number): Flow {
+const isPulled = (style: Style, width: number) => !isRow(style) && Object.values(readPull(style, width)).some(Boolean);
+
+/**
+ * Rule for children with negative margins, such as the header of a card that touches its edges:
+ * the padding of the parent goes to its children, and those ones get less of it.
+ */
+function spreadPadding(box: WebBox, width: number): WebBox {
+  const shown = box.children.filter((child) => !isHidden(child) && !isBlank(child));
+  const pulled = shown.filter((child): child is WebBox => child.kind === 'box' && isBlock(child) && isPulled(child.style, width));
+  const {style} = box;
+  const isSized = style.get('box-sizing') !== 'border-box' && (style.length('width') ?? style.length('max-width')) !== undefined;
+  if (pulled.length === 0 || isSized || /flex$|grid$/.test(style.get('display'))) return box;
+
+  const spaces = (own: Style) => ({left: Math.round(own.px('padding-left', width)), right: Math.round(own.px('padding-right', width)), top: Math.round(own.px('padding-top', width)), bottom: Math.round(own.px('padding-bottom', width))});
+  const pull = (node: WebNode | undefined, screen?: number) =>
+    node?.kind === 'box' && isBlock(node) ? readPull(screen === undefined ? node.style : node.variants[screen]!, width) : {top: 0, right: 0, bottom: 0, left: 0};
+  const inside = spaces(style);
+  const fits = pulled.every((child) => {
+    const own = pull(child);
+    return own.left <= inside.left && own.right <= inside.right && (own.top === 0 || (child === shown[0] && own.top <= inside.top)) && (own.bottom === 0 || (child === shown.at(-1) && own.bottom <= inside.bottom));
+  });
+  if (!fits) return box;
+
+  const change = (own: Style, screen?: number) => {
+    const {top, bottom} = spaces(own);
+    return own.with({'padding-left': '0px', 'padding-right': '0px', 'padding-top': `${Math.max(0, top - pull(shown[0], screen).top)}px`, 'padding-bottom': `${Math.max(0, bottom - pull(shown.at(-1), screen).bottom)}px`});
+  };
+  const move = (own: Style, parent: Style) => {
+    const {left, right} = spaces(parent);
+    const side = (name: 'left' | 'right', space: number) => (own.get(`margin-${name}`) === 'auto' ? 'auto' : `${Math.max(0, Math.round(own.px(`margin-${name}`, width)) + space)}px`);
+    const vertical = (name: 'top' | 'bottom') => `${Math.max(0, own.px(`margin-${name}`, width))}px`;
+    return own.with({'margin-left': side('left', left), 'margin-right': side('right', right), 'margin-top': vertical('top'), 'margin-bottom': vertical('bottom')});
+  };
+
+  // Loose text needs a box of its own to have margins
+  const children: WebNode[] = [];
+  for (const child of box.children) {
+    const last = children.at(-1);
+    if (child.kind === 'box' && isBlock(child)) {
+      children.push({...child, style: move(child.style, style), variants: child.variants.map((own, i) => move(own, box.variants[i]!))});
+    } else if (last?.kind === 'box' && last.tag === '') last.children.push(child);
+    else if (!isBlank(child)) {
+      children.push({
+        ...box, tag: '', attributes: {}, children: [child],
+        style: move(style.anonymous(), style), variants: box.variants.map((own) => move(own.anonymous(), own)),
+      });
+    }
+  }
+  return {...box, style: change(style), variants: box.variants.map(change), children};
+}
+
+function layoutContainer(original: WebBox, context: Context, options: Options, top: number, bottom: number): Flow {
+  const box = spreadPadding(original, context.width);
   const {style, children} = box;
   const auto = {left: style.get('margin-left') === 'auto', right: style.get('margin-right') === 'auto'};
-  const left = auto.left ? 0 : Math.round(style.px('margin-left', context.width));
-  const right = auto.right ? 0 : Math.round(style.px('margin-right', context.width));
+  const left = auto.left ? 0 : Math.max(0, Math.round(style.px('margin-left', context.width)));
+  const right = auto.right ? 0 : Math.max(0, Math.round(style.px('margin-right', context.width)));
   const available = Math.max(0, context.width - left - right);
 
   // Width of the box, then of its content
@@ -138,7 +215,9 @@ function layoutContainer(box: WebBox, context: Context, options: Options, top: n
   const isFlow = !/flex$|grid$/.test(display);
   const content: Flow = isFlow
     ? layoutFlow(children, box, inside)
-    : {blocks: /flex$/.test(display) ? layoutFlex(box, inside) : layoutGrid(box, inside), top: 0, bottom: 0};
+    : {blocks: /flex$/.test(display) ? layoutFlex(box, inside, readPull(style, context.width)) : layoutGrid(box, inside), top: 0, bottom: 0};
+
+  if (isRow(style)) [top, bottom] = [Math.max(0, top), Math.max(0, bottom)];
 
   const spaces = padding(style, context.width);
   const size = style.length('height') ?? style.length('min-height');
@@ -184,7 +263,11 @@ function layoutContainer(box: WebBox, context: Context, options: Options, top: n
 
   if (left > 0 || right > 0) {
     blocks = [{
-      kind: 'frame', fit: false, align: 'left', paint: {}, padding: [0, right, 0, left], valign: 'top', children: blocks, className: '', paintClass: '', paddingClass: '',
+      kind: 'frame', fit: false, align: 'left', paint: {}, padding: [0, right, 0, left], valign: 'top', children: blocks, className: '', paintClass: '',
+      paddingClass: vary(box, context, (variant): Css => {
+        const side = (name: 'left' | 'right') => (variant.get(`margin-${name}`) === 'auto' ? 0 : Math.max(0, Math.round(variant.px(`margin-${name}`, context.width))));
+        return {padding: writeSides([0, side('right'), 0, side('left')])};
+      }),
     }];
   }
   return {blocks, top, bottom};
@@ -204,8 +287,7 @@ function buttonSpaces(style: Style, width: number): number[] {
   if (size === undefined) return spaces;
 
   const {top, bottom} = edges(style, width);
-  const line = style.get('line-height');
-  const text = line === 'normal' ? style.fontSize * 1.15 : /^[.\d]+$/.test(line) ? Number(line) * style.fontSize : style.px('line-height');
+  const text = lineHeight(style);
   const missing = Math.round(style.get('box-sizing') === 'border-box' ? size - top - bottom - text : size - text);
   if (missing <= 0) return spaces;
 

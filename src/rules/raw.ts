@@ -1,7 +1,7 @@
 import type {Css, Raw} from '../mail.ts';
 import {split, toPixels, writeSides} from '../values.ts';
 import {isBlank, isBlock, isHidden, type WebBox, type WebNode} from '../web.ts';
-import {outerWidth, padding, paint} from './box.ts';
+import {checkMargins, outerWidth, padding, paint} from './box.ts';
 import {vary, type Context} from './context.ts';
 import {attributes, css} from './html.ts';
 import {inlineHtml, textCss} from './text.ts';
@@ -20,12 +20,13 @@ export function rawBlock(box: WebBox, context: Context): {block: Raw; top: numbe
   };
 }
 
-type Edges = {root?: boolean; first?: WebBox; last?: WebBox};
+type Edges = {root?: boolean; first?: WebBox; last?: WebBox; bullet?: string};
 
-function write(node: WebNode, context: Context, {root, first, last}: Edges = {}): string {
+function write(node: WebNode, context: Context, {root, first, last, bullet}: Edges = {}): string {
   if (isHidden(node) || isBlank(node) || node.kind === 'text') return '';
 
   const {tag, style, children} = node;
+  checkMargins(style, context.width);
   const display = style.get('display');
   if (/flex$|grid$/.test(display)) {
     context.problems.add('error', `"display: ${display}" is not supported inside a list or a table`, style.at('display'));
@@ -44,7 +45,7 @@ function write(node: WebNode, context: Context, {root, first, last}: Edges = {})
   }
   Object.assign(values, paint(style, context.behind));
   if (/^(td|th)$/.test(tag) && style.get('vertical-align') !== 'middle') values['vertical-align'] = style.get('vertical-align');
-  if (/^(ul|ol)$/.test(tag)) values['list-style-type'] = style.get('list-style-type');
+  if (/^(ul|ol)$/.test(tag) || (tag === 'li' && style.get('list-style-type') !== bullet)) values['list-style-type'] = style.get('list-style-type');
   if (!isStructure) Object.assign(values, filterText(textCss(style, context.behind)));
 
   let extra = '';
@@ -59,6 +60,7 @@ function write(node: WebNode, context: Context, {root, first, last}: Edges = {})
     const [across = 0, down = across] = collapse === 'collapse' ? [] : split(style.get('border-spacing')).map((size) => Math.round(toPixels(size, style.units) ?? 0));
     extra += ` cellpadding="0" cellspacing="${across}" border="0"`;
     values['border-collapse'] = collapse;
+    if (style.get('table-layout') === 'fixed') values['table-layout'] = 'fixed';
     // The attribute only holds one number
     if (down !== across) values['border-spacing'] = `${across}px ${down}px`;
   }
@@ -66,7 +68,7 @@ function write(node: WebNode, context: Context, {root, first, last}: Edges = {})
 
   // Blocks inside a cell or a list item are written one by one, text goes on a single line
   const inner = isStructure || children.some(isBlock)
-    ? children.map((child) => (child.kind === 'text' ? inlineHtml([child], style, context) : isStructure || isBlock(child) ? write(child, context, {first, last}) : inlineHtml([child], style, context))).join('')
+    ? children.map((child) => (child.kind === 'text' ? inlineHtml([child], style, context) : isStructure || isBlock(child) ? write(child, context, {first, last, bullet: style.get('list-style-type')}) : inlineHtml([child], style, context))).join('')
     : inlineHtml(children, style, context).trim();
   const className = vary(node, context, (variant) => ({...(isStructure ? {} : textCss(variant, context.behind)), ...paint(variant, context.behind, true)}));
   const name = /^(table|thead|tbody|tfoot|tr|td|th|caption|ul|ol|li|p|h\d|dl|dt|dd)$/.test(tag) ? tag : 'div';

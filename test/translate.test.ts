@@ -45,6 +45,17 @@ describe('layout', () => {
     expect(widths('<div style="display:grid;grid-template-columns:repeat(3,1fr)"><p>a</p><p style="grid-column:span 2">b</p><p>c</p></div>')).toEqual([200, 400, 200, 400]);
     expect(widths('<div style="display:grid;grid-template-columns:repeat(3,1fr)"><p style="grid-column:1/-1">a</p></div>')).toEqual([600]);
   });
+  test('the negative margins of a row come off its first and last columns', () => {
+    const html = content('<style>.row { display: flex; margin: 0 -12px } .col { box-sizing: border-box; width: 50%; padding: 0 12px }</style><div class="row"><div class="col">a</div><div class="col">b</div></div>');
+    expect(html.match(/<td width="\d+"/g)).toEqual(['<td width="300"', '<td width="300"']);
+    expect(html).toContain('padding:0 12px 0 0');
+    expect(html).toContain('padding:0 0 0 12px');
+  });
+  test('a header with negative margins touches the edges of its card', () => {
+    const html = content('<div style="padding:16px;background:#eee"><div style="margin:-16px -16px 8px;padding:4px 16px;background:#ccc">a</div><p style="margin:0">b</p></div>');
+    expect(html).toContain('background-color:#cccccc;padding:4px 16px');
+    expect(html).toContain('padding:0 16px');
+  });
   test('touching margins merge, but not inside flex', () => {
     const heights = (html: string) => [...content(html).matchAll(/height="(\d+)"/g)].map((match) => Number(match[1]));
     const items = '<p style="margin:0 0 20px">a</p><p style="margin:30px 0 0">b</p>';
@@ -78,6 +89,26 @@ describe('cascade', () => {
     expect(color('<div style="color:red"><p>a</p></div>')).toBe('red');
     expect(color('<style>:root { --a: var(--b, blue) } p { color: var(--a) }</style><p>a')).toBe('blue');
     expect(color('<style>div { --a: red } p { color: var(--a) }</style><div><p>a</p></div>')).toBe('red');
+  });
+  test('monospace text is smaller, unless the page sets a size', () => {
+    expect(content('<p>a <code>b</code></p>')).toContain('font-size:13px');
+    expect(content('<p style="font-size:16px">a <code>b</code></p>')).not.toContain('font-size:13px');
+  });
+  test('variables: fallbacks, empty ones, @property, and the element that declares them', () => {
+    const color = (css: string) => /color:(#\w+|\w+)/.exec(content(`<style>${css}</style><div class="a"><p class="b">a`).split('<p')[1]!)![1];
+    expect(color(':root { --x: initial } p { color: var(--x, #111111) }')).toBe('#111111');
+    expect(color(':root { --x: ; color: #222222 } p { color: var(--x) }')).toBe('#222222');
+    expect(color(':root { --b: #333333; --x: var(--b) } .a { --b: #ff0000 } p { color: var(--x) }')).toBe('#333333');
+    expect(color('@property --x { syntax: "*"; inherits: false; initial-value: #444444 } .a { --x: #ff0000 } p { color: var(--x) }')).toBe('#444444');
+  });
+  test('what modern browsers ignore is ignored', () => {
+    expect(content('<style>:root, :host { --x: #111111 } p:-moz-focusring { color: red } p { display: flex; display: -ms-flexbox; color: var(--x) }</style><p>a')).toContain('#111111');
+    expect(content('<style>@supports (-moz-appearance: none) { p { color: red } } @supports not (display: grid) { p { color: red } } @page { margin: 0 }</style><p>a')).toContain('#000000');
+    expect(errors('<style>@media (orientation: landscape) { .no { color: red } }</style><p>a')).toEqual([]);
+  });
+  test('color-mix()', () => {
+    expect(content('<p style="color:color-mix(in srgb, #ff0000, #0000ff)">a')).toContain('color:#800080');
+    expect(content('<p style="color:color-mix(in oklab, black 50%, transparent)">a')).toContain('color:#808080');
   });
   test('layers', () => {
     expect(color('<style>@layer a { #x { color: red } } @layer b { p { color: blue } }</style><p id="x">a')).toBe('blue');
@@ -115,11 +146,16 @@ describe('other screens', () => {
     expect(media(`<style>.c { flex: 1 } @media (min-width: 481px) { .r { display: flex } }</style>${row}`)).toContain('@media (max-width: 480px)');
   });
   test('flex-wrap stacks when items no longer fit', () => {
-    expect(media(`<style>.r { display: flex; flex-wrap: wrap } .c { flex: 1 1 250px }</style>${row}`)).toContain('@media (max-width: 500px)');
+    expect(media(`<style>.r { display: flex; flex-wrap: wrap } .c { flex: 1 1 250px }</style>${row}`)).toContain('@media (max-width: 499px)');
   });
   test('flex-wrap stacks too when it already needs several lines', () => {
     const html = '<div style="display:flex;flex-wrap:wrap;gap:16px"><p style="width:250px">a</p><p style="width:250px">b</p><p style="width:250px">c</p></div>';
-    expect(media(html)).toContain('(max-width: 516px)');
+    expect(media(html)).toContain('(max-width: 515px)');
+  });
+  test('columns in percent only stack where a media query says so', () => {
+    const grid = (css: string) => media(`<style>.r { display: flex; flex-wrap: wrap } .c { flex: none; width: 50% } ${css}</style>${row}`);
+    expect(grid('')).not.toContain('display:block');
+    expect(grid('@media (max-width: 480px) { .c { width: 100% } }')).toContain('(max-width: 480px) { .p1{display:block');
   });
   test('text and colors', () => {
     const css = media('<style>@media (max-width: 400px) { p { font-size: 20px } } @media (prefers-color-scheme: dark) { p { color: white } }</style><p>a');
@@ -148,6 +184,10 @@ describe('content', () => {
     expect(content('<p>a <span style="margin:4px 8px">b</span></p>')).toContain('<span style="margin:0 8px">b</span>');
     expect(content('<p style="text-shadow:0 1px 2px #000">a</p>')).toContain('text-shadow:0 1px 2px #000');
   });
+  test('inherited borders and bullets', () => {
+    expect(content('<table><tr style="border-color:#dddddd"><td style="border:inherit;border-bottom-width:1px;border-style:solid;border-width:0 0 1px;border-color:inherit">a</table>')).toContain('border-bottom:1px solid #dddddd');
+    expect(content('<ul><li style="list-style:square">a</ul>')).toMatch(/<li style="[^"]*list-style-type:square/);
+  });
   test('a table of data keeps the space between its cells', () => {
     expect(content('<table><tr><td>a</table>')).toContain('cellspacing="2"');
     expect(content('<table style="border-collapse:collapse"><tr><td>a</table>')).toContain('cellspacing="0"');
@@ -175,11 +215,10 @@ describe('problems', () => {
   });
   test.each([
     ['<p style="width:50vw">a', 'cannot be converted'],
-    ['<p style="color:var(--x)">a', 'does not exist'],
     ['<p style="color:lab(50% 0 0)">a', 'not a color'],
     ['<p style="margin-top:-1px">a', 'negative'],
     ['<p style="direction:rtl">a', 'left to right'],
-    ['<div style="display:grid;grid-auto-flow:row dense"><p>a</p></div>', 'not supported'],
+    ['<div style="display:grid;grid-auto-flow:dense"><p>a</p></div>', 'not supported'],
     ['<html dir="rtl"><p>a', 'left to right'],
     ['<div style="display:grid;grid-template-areas:\'a\'"><p>a</p></div>', 'grid-column'],
     ['<img src="https://a.fr/a.png" alt="">', 'needs a width'],
@@ -192,6 +231,7 @@ describe('problems', () => {
   test('lost details are warnings', () => {
     expect(warnings('<style>p { transition: all 1s } a:hover { color: red }</style><p><a href="https://a.fr">a</a>').join()).toContain('"a:hover" is ignored');
     expect(warnings('<style>a:hover { color: red }</style><p>no link')).toEqual([]);
+    expect(warnings('<p style="color:var(--x)">a').join()).toContain('does not exist');
     expect(warnings('<img src="a.png" width="10" alt="">').join()).toContain('full address');
     expect(warnings(`<p>${'long '.repeat(25_000)}</p>`).join()).toContain('102 KB');
   });

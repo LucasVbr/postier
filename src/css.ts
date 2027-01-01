@@ -18,8 +18,8 @@ export type Rule = {
   media: MediaTest[][];
   /** Position of its @layer, one number per level. Empty outside of any layer. */
   layer: number[];
-  /** Why it can't be applied, when it depends on the reader */
-  ignored?: {message: string; at: At};
+  /** Why it can't be applied. Reported only if the page has such an element. */
+  ignored?: {level: 'error' | 'warning'; message: string; at: At};
   declarations: Declaration[];
 };
 
@@ -40,6 +40,8 @@ export type Load = (href: string, from: string) => {source: string; css: string}
 
 /** What the stylesheets of a page share */
 export class SheetReader {
+  /** Variables declared with @property */
+  readonly properties = new Map<string, {inherits: boolean; initial?: string}>();
   private readonly layers = new Map<string, number>();
   private anonymous = 0;
 
@@ -77,9 +79,53 @@ export function compareLayers(a: number[], b: number[]): number {
 const DYNAMIC = /:(hover|focus-visible|focus-within|focus|active|visited|target|checked|disabled|enabled|indeterminate|popover-open|modal|open|fullscreen|placeholder-shown|autofill|(?:user-)?(?:in)?valid|read-only|read-write|required|optional|in-range|out-of-range|default|playing|paused)\b/;
 const PSEUDO_ELEMENT = /::?(before|after|first-letter|first-line)\b|::[a-z-]+(\([^)]*\))?/;
 
+/** Pseudo-elements that add something to the page. The others style what a mail doesn't have, such as a scrollbar. */
+const GENERATED = /::?(before|after|first-letter|first-line)\b|::marker\b/;
+
+/** What no browser with flex and grid reads: old prefixes, and the inside of web components */
+const NEVER = /(^|[^:]):-(moz|ms|webkit|o)-|:host\b/;
+
+/** An empty ::before or ::after is often there for old layouts, and shows nothing */
+const isVisible = (selector: string, declarations: Declaration[]) => {
+  if (!/::?(before|after)\b/.test(selector)) return true;
+  const content = declarations.find(({property}) => property === 'content')?.value;
+  if (!content || /^(none|normal)$/.test(content)) return false;
+  return !/^(["'])\s*\1$/.test(content) || declarations.some(({property, value}) => /^(background|border|box-shadow)/.test(property) && !/^(0|none|inherit|transparent)$/.test(value));
+};
+
+/** Reads the condition of @supports. The translation does the work of a modern browser, so it answers like one. */
+function supports(condition: string): boolean {
+  const text = condition.trim();
+  const parts: string[] = [];
+  const words: string[] = [];
+  let depth = 0;
+  let part = '';
+  for (const token of text.match(/[()]|\s+|[^\s()]+/g) ?? []) {
+    if (depth === 0 && /^(and|or|not)$/i.test(token)) {
+      words.push(token.toLowerCase());
+      if (part.trim()) parts.push(part.trim());
+      part = '';
+      continue;
+    }
+    if (token === '(') depth++;
+    if (token === ')') depth--;
+    part += token;
+  }
+  if (part.trim()) parts.push(part.trim());
+
+  if (words[0] === 'not') return !supports(parts.join(' '));
+  if (words.includes('or')) return parts.some(supports);
+  if (words.includes('and')) return parts.every(supports);
+  const inside = /^\(([\s\S]*)\)$/.exec(text)?.[1];
+  if (inside === undefined) return true;
+  if (/^\s*(\(|not\b)/.test(inside)) return supports(inside);
+  return !/^\s*(-(moz|ms|o)-|-webkit-hyphens|margin-trim)|-apple-/.test(inside);
+}
+
 /** The same selector, without what depends on the reader */
 const atRest = (selector: string) =>
   selector
+    .replace(/:dir\(\s*(rtl|ltr)\s*\)/g, (_, direction) => (direction === 'rtl' ? '[dir="rtl"]' : ':not([dir="rtl"])'))
     .replace(/:not\((?:[^()]|\([^()]*\))*\)/g, (not) => (DYNAMIC.test(not) ? '' : not))
     .replace(new RegExp(DYNAMIC, 'g'), '')
     .replace(new RegExp(PSEUDO_ELEMENT, 'g'), '')
@@ -117,7 +163,8 @@ function readMedia(query: string): MediaTest[] | undefined {
       const scheme = /^\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)$/.exec(text);
 
       if (/^(only\s+)?(screen|all)$/.test(text)) continue;
-      if (/^(only\s+)?print$/.test(text)) test.never = true;
+      // Paper, and the ways to target one old browser
+      if (/^(only\s+)?(print|speech)$|-ms-|-moz-|\\0|^\(-webkit-(min|max)-device-pixel-ratio/.test(text)) test.never = true;
       // Settings of the reader that no mail can follow
       else if (/^\(\s*(forced-colors\s*:\s*active|prefers-reduced-motion(\s*:\s*reduce)?|prefers-contrast\s*:.*|(any-)?hover\s*:\s*hover|(any-)?pointer\s*:.*)\s*\)$/.test(text)) test.never = true;
       else if (/^\(\s*(prefers-reduced-motion\s*:\s*no-preference|forced-colors\s*:\s*none)\s*\)$/.test(text)) continue;
@@ -164,10 +211,11 @@ function toDeclaration(node: CssNode, source: string): Declaration[] {
 
 /**
  * css-tree only reads a nested rule when it starts with a symbol: `.card { p { } }` needs to be `.card { & p { } }`.
+ * In the same way, `.card { @media … { color: red } }` needs to be `.card { @media … { & { color: red } } }`.
  * Both mean the same thing. Nothing moves to another line.
  */
 function markNestedRules(css: string): string {
-  const blocks: ('rule' | 'at-rule')[] = [];
+  const blocks: ('rule' | 'at-rule' | 'nested-at-rule')[] = [];
   let result = '';
   let start = 0; // Where the current selector or declaration starts, in `result`
 
@@ -179,8 +227,10 @@ function markNestedRules(css: string): string {
         const at = start + before.lastIndexOf(text);
         if (at >= start) result = `${result.slice(0, at)}& ${result.slice(at)}`;
       }
-      blocks.push(text.startsWith('@') ? 'at-rule' : 'rule');
-    } else if (token === '}') blocks.pop();
+      const nested = text.startsWith('@') && blocks.includes('rule');
+      blocks.push(nested ? 'nested-at-rule' : text.startsWith('@') ? 'at-rule' : 'rule');
+      if (nested) result += '{& ';
+    } else if (token === '}' && blocks.pop() === 'nested-at-rule') result += '}';
     result += token;
     if (/^[{};]$/.test(token)) start = result.length;
   }
@@ -195,11 +245,15 @@ export function readSheet(css: string, at: At, reader: SheetReader, outside: {me
 
   const tree = csstree.parse(markNestedRules(css), {
     parseValue: false,
+    parseAtrulePrelude: false,
     positions: true,
     line: at.line,
     onParseError: (error: Error & {line?: number}) =>
       problems.add('error', `invalid CSS: ${error.message}`, {source: at.source, line: error.line ?? at.line}),
   });
+
+  /** Set inside of a condition that can't be read: its rules are an error if they apply */
+  let blocked: Rule['ignored'];
 
   function addRule(node: RuleNode, media: MediaTest[][], parent: string, layer: string) {
     if (node.prelude.type !== 'SelectorList') return;
@@ -214,7 +268,9 @@ export function readSheet(css: string, at: At, reader: SheetReader, outside: {me
     const declarations = children.flatMap((child) => toDeclaration(child, at.source));
 
     if (declarations.length > 0) {
-      for (const text of texts) {
+      for (const text of texts.map((text) => text.replace(/:not\(:host(\([^)]*\))?\)/g, ''))) {
+        if (NEVER.test(text)) continue;
+        if (PSEUDO_ELEMENT.test(text) && !(GENERATED.test(text) && isVisible(text, declarations))) continue;
         const message = PSEUDO_ELEMENT.test(text)
           ? `"${text}" is ignored: put the content in the HTML instead`
           : DYNAMIC.test(text.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '')) ? `"${text}" is ignored: a mail does not react to the reader` : undefined;
@@ -227,7 +283,7 @@ export function readSheet(css: string, at: At, reader: SheetReader, outside: {me
             media,
             layer: reader.position(layer),
             declarations,
-            ignored: message ? {message, at: where(node)} : undefined,
+            ignored: message ? {level: 'warning', message, at: where(node)} : blocked,
           });
         } catch {
           // What remains without the reader is not always a selector, such as `:is(:hover)`
@@ -238,31 +294,46 @@ export function readSheet(css: string, at: At, reader: SheetReader, outside: {me
     addAll(children.filter((child) => child.type !== 'Declaration'), media, texts.join(', '), layer);
   }
 
+  /** The content of an at-rule. Inside a rule, its declarations belong to that rule. */
+  function addContent(node: csstree.Atrule, media: MediaTest[][], parent: string, layer: string) {
+    const children = node.block?.children.toArray() ?? [];
+    if (!parent) return addAll(children, media, '', layer);
+    const shell = (csstree.parse(`${parent} {}`, {positions: true, line: where(node).line}) as csstree.StyleSheet).children.first as RuleNode;
+    shell.block.children.fromArray(children);
+    addRule(shell, media, '', layer);
+  }
+
+  function block(message: string, node: csstree.Atrule, media: MediaTest[][], parent: string, layer: string) {
+    const before = blocked;
+    blocked ??= {level: 'error', message, at: where(node)};
+    addContent(node, media, parent, layer);
+    blocked = before;
+  }
+
   function addAll(nodes: CssNode[], media: MediaTest[][], parent: string, layer: string) {
     for (const node of nodes) {
       if (node.type === 'Rule') addRule(node, media, parent, layer);
       else if (node.type === 'Atrule') {
-        const query = node.prelude ? csstree.generate(node.prelude) : '';
+        const query = node.prelude ? csstree.generate(node.prelude).replace(/\/\*[\s\S]*?\*\//g, '').trim() : '';
         if (node.name === 'media') {
           const tests = readMedia(query);
-          if (!tests) problems.add('error', `"@media ${query}" is not supported: use width or prefers-color-scheme`, where(node));
-          else if (parent) {
-            const nested = node.block?.children.toArray() ?? [];
-            const rule = csstree.parse(`${parent} {}`, {positions: true, line: where(node).line}) as csstree.StyleSheet;
-            const shell = rule.children.first as RuleNode;
-            shell.block.children.fromArray(nested);
-            addRule(shell, [...media, tests], '', layer);
-          } else addAll(node.block?.children.toArray() ?? [], [...media, tests], '', layer);
+          if (tests) addContent(node, [...media, tests], parent, layer);
+          else block(`"@media ${query}" is not supported: use width or prefers-color-scheme`, node, media, parent, layer);
         } else if (node.name === 'layer') {
           const names = query.split(',').map((name) => reader.layer(name.trim(), layer));
-          if (node.block) addAll(node.block.children.toArray(), media, parent, names[0]!);
+          if (node.block) addContent(node, media, parent, names[0]!);
         } else if (node.name === 'supports') {
-          // The translation does the work of a modern browser
-          if (!/^\s*not\b/.test(query)) addAll(node.block?.children.toArray() ?? [], media, parent, layer);
+          if (supports(query)) addContent(node, media, parent, layer);
         } else if (node.name === 'import') addImport(query, where(node), media, layer);
         else if (node.name === 'font-face') sheet.fonts.push(csstree.generate(node));
-        // An animation is reported where it is used
-        else if (node.name !== 'keyframes' && node.name !== 'charset') problems.add('error', `"@${node.name}" is not supported`, where(node));
+        else if (node.name === 'property') {
+          const values = Object.fromEntries((node.block?.children.toArray() ?? []).flatMap((child) => toDeclaration(child, at.source)).map(({property, value}) => [property, value]));
+          reader.properties.set(query, {inherits: values.inherits !== 'false', initial: values['initial-value']});
+        }
+        // An animation is reported where it is used. The others say nothing about the page itself.
+        else if (!/^(-\w+-)?(keyframes|charset|page|namespace|counter-style|font-feature-values|view-transition|viewport)$/.test(node.name)) {
+          block(`"@${node.name}" is not supported`, node, media, parent, layer);
+        }
       }
     }
   }

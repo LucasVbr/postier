@@ -53,6 +53,7 @@ bun run postier welcome.html -o mail.html
 - CSS variables, `calc()`, nested rules, `@layer`, `@import`, `hsl()` and `oklch()`
 - Media queries and `light-dark()`: columns that stack on phones, and dark mode
 - Buttons, images, lists and tables of data
+- CSS frameworks: Bootstrap, Bulma, Foundation, Pico, Tailwind and [others](docs/en/guide.md#with-a-css-framework)
 
 Postier never breaks a mail silently. What has no equivalent is an error, with its file and line:
 
