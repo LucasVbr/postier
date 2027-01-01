@@ -1,0 +1,46 @@
+<!-- The recipes of docs/en/guide.md -->
+<style>
+  body { font-family: Arial, sans-serif }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 }
+  .info { display: flex; gap: 12px; align-items: center }
+  .info p { flex: 1; margin: 0 }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px }
+  .cards div { padding: 16px; background: #f4f4f5; border-radius: 8px }
+  table { width: 100%; border-collapse: collapse }
+  th, td { padding: 8px 0; text-align: left; border-bottom: 1px solid #e4e4e7 }
+  .price { text-align: right }
+  .action { text-align: center }
+  .action a { display: inline-block; padding: 12px 24px; background: #7c3aed; color: #ffffff; text-decoration: none; border-radius: 8px }
+  footer { padding-top: 24px; text-align: center; font-size: 13px; color: #71717a }
+  footer a { color: inherit }
+  .two { display: flex; gap: 24px }
+  .two div { flex: 1 }
+  @media (max-width: 480px) {
+    .two { flex-direction: column; gap: 12px }
+  }
+  .inline span { margin: 0 8px; white-space: nowrap }
+</style>
+<header>
+  <img src="https://example.com/logo.png" alt="Example" width="120">
+  <a href="https://example.com">My account</a>
+</header>
+<div class="info">
+  <img src="https://example.com/parcel.png" alt="" width="40">
+  <p>Your parcel left this morning.</p>
+</div>
+<div class="cards">
+  <div>Fast</div>
+  <div>Simple</div>
+  <div>Free</div>
+</div>
+<table>
+  <tr><th>Item</th><th class="price">Price</th></tr>
+  <tr><td>Notebook</td><td class="price">€12</td></tr>
+  <tr><td>Pen</td><td class="price">€4</td></tr>
+</table>
+<div class="action"><a href="https://example.com">See my order</a></div>
+<footer>
+  You receive this email because you have an account. <a href="https://example.com/stop">Unsubscribe</a>
+</footer>
+<div class="two"><div>Address</div><div>Payment</div></div>
+<p class="inline">A <span>small label</span> in a sentence</p>

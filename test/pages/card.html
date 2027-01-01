@@ -1,0 +1,21 @@
+<style>
+  :root { --brand: #7c3aed; --space: 24px }
+  body { font-family: Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #1f2937; background: #f3f4f6; padding: 32px 0 }
+  .card { background: white; border-radius: 12px; padding: var(--space); max-width: 520px; margin: 0 auto; border: 1px solid #e5e7eb }
+  h1 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.25 }
+  .columns { display: flex; gap: var(--space); margin: 20px 0 }
+  .columns > div { flex: 1 }
+  .columns h2 { font-size: 16px; margin: 0 0 4px; color: var(--brand) }
+  .columns p { margin: 0; font-size: 14px }
+  .button { display: inline-block; background: var(--brand); color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold }
+  @media (max-width: 480px) { .columns { flex-direction: column; gap: 12px } h1 { font-size: 20px } }
+</style>
+<div class="card">
+  <h1>Votre commande est prête</h1>
+  <p>Bonjour Camille, votre colis <strong>n° 4812</strong> vous attend. Vous avez <em>dix jours</em> pour le retirer.</p>
+  <div class="columns">
+    <div><h2>Où</h2><p>12 rue des Lilas, 31000 Toulouse, à côté de la poste</p></div>
+    <div><h2>Quand</h2><p>Du lundi au samedi, de 9 h à 19 h sans interruption</p></div>
+  </div>
+  <a class="button" href="https://example.com">Voir ma commande</a>
+</div>
