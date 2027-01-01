@@ -1,8 +1,8 @@
-# Writing an email with postier
+# Writing an email with Postier
 
 **English** · [Français](../fr/guide.md)
 
-This guide shows how to **use** postier. To learn how it works inside, read [How postier translates a page into an email](translation.md).
+This guide shows how to **use** Postier. To learn how it works inside, read [How Postier translates a page into an email](translation.md).
 
 1. [In short](#1-in-short)
 2. [Your first email](#2-your-first-email)
@@ -22,7 +22,7 @@ You write a normal web page, with `flex`, `grid`, variables and a separate CSS f
 
 ```mermaid
 flowchart LR
-  A["page.html<br>style.css"] --> B(["postier"])
+  A["page.html<br>style.css"] --> B(["Postier"])
   B --> C["mail.html"]
   B -.-> D["errors and<br>warnings"]
   C --> E["your sending<br>service"]
@@ -32,7 +32,7 @@ Postier sends nothing: it returns HTML, which you give to your sending service.
 
 ## 2. Your first email
 
-Install postier in your project (with npm: `npm install --save-dev @lucasvbr/postier`):
+Install Postier in your project (with npm: `npm install --save-dev @lucasvbr/postier`):
 
 ```bash
 bun add --dev @lucasvbr/postier
@@ -315,7 +315,7 @@ The safest way is to **fill in first, then translate**:
 flowchart LR
   A["template<br>EJS, Pug, Handlebars…"] --> B["filled-in<br>HTML page"]
   D["data"] --> B
-  B --> C(["postier"]) --> E["email"]
+  B --> C(["Postier"]) --> E["email"]
 ```
 
 Postier then sees the real text, and computes the right widths.
@@ -328,7 +328,7 @@ You can also do the opposite: **translate once, and fill in each time you send**
 
 But watch out for three traps:
 
-- **In a CSS value**, `{{color}}` is refused: postier must know the value to compute with it.
+- **In a CSS value**, `{{color}}` is refused: Postier must know the value to compute with it.
 - **Around the rows of a `<table>`**, a loop such as `{{#each}}` is moved before the table. This is a rule of HTML, and every browser does the same.
 - **A width that depends on the text** is computed for `{{name}}`, not for "Alexandra". Set a fixed width instead, or `flex: 1`.
 
@@ -350,7 +350,7 @@ The **layout** is the same everywhere. Only the details change:
 2. Except in the mobile app with an account that is not from Google.
 3. A plain color replaces them. For a background image, add a `background-color`.
 
-This information comes from [Can I email](https://www.caniemail.com), as of January 2027. The first row is what postier aims to guarantee: the result is checked in Chromium, and only simulated for old Outlook.
+This information comes from [Can I email](https://www.caniemail.com), as of January 2027. The first row is what Postier aims to guarantee: the result is checked in Chromium, and only simulated for old Outlook.
 
 "Old Outlook" is the classic Windows application. Microsoft supports it [until at least 2035](https://mc.merill.net/message/MC1594989), so tables still have a long life ahead.
 

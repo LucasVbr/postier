@@ -3,7 +3,7 @@
   <img src="docs/icon-light.svg" alt="" width="72" height="72">
 </picture>
 
-# postier
+# Postier
 
 Write emails like web pages. Postier translates flexbox, grid and modern CSS into the tables that every email client understands, even old Outlook.
 
