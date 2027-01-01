@@ -1,0 +1,20 @@
+---
+/** Chooses the screen of every demo on the page */
+import {TEXTS, type Language} from '../texts.ts';
+
+const texts = TEXTS[Astro.props.language as Language];
+---
+
+<fieldset>
+  <legend class="sr-only">{texts.screen}</legend>
+  <label><input type="radio" name="screen" value="computer" checked /> {texts.computer}</label>
+  <label><input type="radio" name="screen" value="phone" /> {texts.phone}</label>
+</fieldset>
+
+<style>
+  fieldset { display: inline-flex; margin: 0 0 1rem; padding: 3px; border: 1px solid var(--pastel-border-strong); border-radius: var(--pastel-radius-pill) }
+  label { padding: 0.25rem 0.85rem; border-radius: var(--pastel-radius-pill); font-size: 0.95rem; cursor: pointer }
+  label:has(:checked) { background: var(--pastel-accent); color: var(--pastel-on-accent) }
+  label:has(:focus-visible) { outline: 2px solid var(--pastel-accent); outline-offset: 2px }
+  input { position: absolute; opacity: 0; pointer-events: none }
+</style>

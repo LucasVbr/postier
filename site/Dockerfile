@@ -4,8 +4,10 @@
 FROM oven/bun:1.5-alpine AS build
 WORKDIR /app
 COPY package.json bun.lock ./
+COPY site/package.json site/
 RUN bun install --frozen-lockfile
 COPY . .
+ENV ASTRO_TELEMETRY_DISABLED=1
 RUN bun run site
 
 # Served under /postier/ (https://projects.lucasvbr.dev/postier/).

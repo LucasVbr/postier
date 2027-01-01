@@ -1,0 +1,62 @@
+---
+import {Code} from '@astrojs/starlight/components';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import results from '../demos.json';
+import {DEMOS, TEXTS, type Language} from '../texts.ts';
+import Frames from './Frames.astro';
+import Screens from './Screens.astro';
+
+const language = Astro.props.language as Language;
+const texts = TEXTS[language];
+const demos = DEMOS.map((demo) => ({...demo, ...results.find(({id}) => id === demo.id)!}));
+---
+
+<StarlightPage frontmatter={{title: texts.demos.menu, description: texts.demos.description, tableOfContents: false}}>
+  <div class="demos not-content">
+    <p class="lead">{texts.demosIntro}</p>
+    <div class="tools">
+      <nav aria-label={texts.choice}>{demos.map(({id, name}) => <a href={`#${id}`}>{name}</a>)}</nav>
+      <Screens language={language} />
+    </div>
+    {demos.map(({id, name, text, size, source, warnings}) => (
+      <section id={id}>
+        <h2>{name}</h2>
+        <p>{text[language]} <span>{texts.size(size)}</span></p>
+        <Frames id={id} language={language} />
+        <details><summary>{texts.source}</summary><Code code={source} lang="html" /></details>
+        {warnings.length > 0 ? (
+          <details>
+            <summary>{texts.warnings(warnings.length)}</summary>
+            <p>{texts.warningsIntro}</p>
+            <ul>{warnings.map((warning) => <li><code>{warning}</code></li>)}</ul>
+          </details>
+        ) : <p><span>{texts.noWarning}</span></p>}
+      </section>
+    ))}
+  </div>
+</StarlightPage>
+
+<script src="../choice.ts"></script>
+
+<style is:global>
+  :root:has(.demos) { --sl-content-width: 73rem }
+  :root:has(.demos) .content-panel { padding-block: 1.5rem 0 }
+</style>
+<style>
+  .lead { max-width: 46rem; margin-bottom: 1.5rem; font-size: 1.15rem; color: var(--pastel-ink-muted) }
+  .tools { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 1rem 2rem }
+  nav { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 1 1 30rem }
+  nav a { padding: 0.35rem 0.85rem; border: 1px solid var(--pastel-border-strong); border-radius: var(--pastel-radius-pill); color: var(--pastel-ink); font-size: 0.95rem; text-decoration: none }
+  nav a:hover { background: var(--pastel-accent-soft) }
+  nav a[aria-current] { background: var(--pastel-accent); border-color: var(--pastel-accent); color: var(--pastel-on-accent) }
+  section[hidden] { display: none }
+  h2 { margin: 1.5rem 0 0.25rem; font-size: 1.6rem; font-weight: 650 }
+  section > p { margin-bottom: 1rem }
+  section > p span { color: var(--pastel-ink-muted) }
+  details { margin-bottom: 0.75rem }
+  summary { font-weight: 600; cursor: pointer }
+  details[open] summary { margin-bottom: 0.75rem }
+  ul { max-height: 20rem; margin-top: 0.75rem; overflow-y: auto }
+  li { margin-bottom: 0.35rem }
+  li code { font-size: 0.85rem; overflow-wrap: anywhere }
+</style>

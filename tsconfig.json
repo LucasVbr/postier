@@ -27,6 +27,6 @@
     "src",
     "test",
     "scripts",
-    "site"
+    "site/*.ts"
   ]
 }

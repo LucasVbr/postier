@@ -1,0 +1,14 @@
+{
+  "name": "postier-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "@lucasvbr/pastel-starlight": "^0.1.1",
+    "astro": "^7.5.8",
+    "mermaid": "^13.0.0"
+  }
+}
