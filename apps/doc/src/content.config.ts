@@ -30,7 +30,7 @@ function adapt(text: string, file: string, base: string) {
 const loader: Loader = {
   name: 'postier-docs',
   async load({store, parseData, renderMarkdown, config, watcher, generateDigest}) {
-    const folder = new URL('../docs/', config.root);
+    const folder = new URL('../../docs/', config.root);
     const load = async (id: string) => {
       const file = new URL(FILES[id]!, folder);
       const text = await readFile(file, 'utf8');

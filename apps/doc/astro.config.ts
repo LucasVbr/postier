@@ -10,8 +10,12 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'postier',
-      logo: {light: '../docs/icon-light.svg', dark: '../docs/icon-dark.svg', alt: ''},
+      logo: {light: '../../docs/icon-light.svg', dark: '../../docs/icon-dark.svg', alt: ''},
       favicon: '/favicon.svg',
+      social: [
+        {icon: 'github', label: 'GitHub', href: 'https://github.com/LucasVbr/postier'},
+        {icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/@lucasvbr/postier'},
+      ],
       locales: {root: {label: 'English', lang: 'en'}, fr: {label: 'Français', lang: 'fr'}},
       // The titles are numbered, and there are many of them: the third level would fill the menu
       tableOfContents: {minHeadingLevel: 2, maxHeadingLevel: 2},
