@@ -168,7 +168,7 @@ bun add bootstrap
 <link rel="stylesheet" href="bootstrap/dist/css/bootstrap.css">
 ```
 
-Ceux-ci sont testés, chacun avec une page comparée à son mail :
+Ceux-ci sont testés, chacun avec une page comparée à son mail. Tu peux les voir dans [les démos](https://projects.lucasvbr.dev/postier/fr/demos/) :
 
 | Framework | Feuille de style |
 |---|---|
@@ -177,6 +177,7 @@ Ceux-ci sont testés, chacun avec une page comparée à son mail :
 | Foundation 6 | `foundation-sites/dist/css/foundation.css` |
 | Milligram | `milligram/dist/milligram.css` |
 | Open Props | `open-props/open-props.min.css` |
+| Pastel | `@lucasvbr/pastel-css` |
 | Pico 2 | `@picocss/pico/css/pico.css` |
 | Simple.css | `simpledotcss/simple.css` |
 | Tailwind 4, daisyUI 5 | Le fichier que Tailwind construit à partir de ta page |

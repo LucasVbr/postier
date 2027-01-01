@@ -1,5 +1,38 @@
-<!doctype html><html lang="en"><head><title>bootstrap</title><link rel="stylesheet" href="bootstrap/dist/css/bootstrap.css"></head><body><div class="container py-4"><div class="card"><div class="card-body"><span class="badge text-bg-primary">New</span><h5 class="card-title">Your order</h5><p class="card-text text-secondary">It left this morning.</p><a href="https://e.com" class="btn btn-primary">Track it</a></div></div>
-<div class="row mt-3"><div class="col-md-6">Left column</div><div class="col-md-6">Right column</div></div>
-<div class="alert alert-warning mt-3">Be careful</div><div class="d-flex justify-content-between align-items-center"><strong>Total</strong><span>24 €</span></div>
-<table class="table"><thead><tr><th>Item</th><th>Price</th></tr></thead><tbody><tr><td>Pen</td><td>4 €</td></tr></tbody></table>
-<ul class="list-group"><li class="list-group-item">One</li><li class="list-group-item">Two</li></ul></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bootstrap</title>
+  <link rel="stylesheet" href="bootstrap/dist/css/bootstrap.css">
+</head>
+<body>
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <strong>Atelier Nord</strong><span class="text-secondary">Order 1042</span>
+    </div>
+    <div class="card mb-3">
+      <div class="card-body">
+        <span class="badge text-bg-success">Shipped</span>
+        <h1 class="h3 mt-2">Your order is on its way</h1>
+        <p>Hello Camille, your parcel left our workshop this morning. It should reach you on Thursday.</p>
+        <a class="btn btn-primary" href="https://example.com/track">Track my parcel</a>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <div class="col-sm-6"><h2 class="h6">Delivery address</h2><p class="text-secondary">Camille Martin<br>12 rue des Lilas<br>31000 Toulouse</p></div>
+      <div class="col-sm-6"><h2 class="h6">Payment</h2><p class="text-secondary">Visa ending in 4417<br>Charged today</p></div>
+    </div>
+    <div class="alert alert-warning">Someone must be at home to sign for it.</div>
+      <table class="table">
+        <thead><tr><th>Item</th><th>Quantity</th><th class="text-end">Price</th></tr></thead>
+        <tbody>
+          <tr><td>Notebook</td><td>2</td><td class="text-end">€24</td></tr>
+          <tr><td>Fountain pen</td><td>1</td><td class="text-end">€38</td></tr>
+          <tr><td><strong>Total</strong></td><td></td><td class="text-end"><strong>€62</strong></td></tr>
+        </tbody>
+      </table>
+    <p class="small text-center text-secondary">You receive this email because you placed an order. <a href="https://example.com/contact">Contact us</a></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+@import '@lucasvbr/pastel-tokens';
+@import '@lucasvbr/pastel-css';
+
+@font-face { font-family: 'Instrument Sans'; src: url('instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap }
+
+* { box-sizing: border-box }
+html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--pastel-background); color: var(--pastel-ink); font-family: 'Instrument Sans', var(--pastel-font-sans); font-size: 1rem; line-height: 1.65 }
+[hidden] { display: none !important }
+.skip { position: absolute; left: -999px }
+.skip:focus { left: 1rem; top: 1rem; z-index: 2; padding: .5rem 1rem; background: var(--pastel-surface) }
+:focus-visible { outline: 2px solid var(--pastel-accent); outline-offset: 2px }
+.muted { color: var(--pastel-ink-muted) }
+
+/* Top of the page */
+.top { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding: .75rem clamp(1rem, 4vw, 2.5rem); background: var(--pastel-background); border-bottom: 1px solid var(--pastel-border) }
+.top a { color: var(--pastel-ink-muted); text-decoration: none }
+.top a:hover, .top [aria-current] { color: var(--pastel-ink) }
+.top [aria-current] { font-weight: 600 }
+.top .brand { display: flex; align-items: center; gap: .6rem; color: var(--pastel-ink); font-size: 1.15rem; font-weight: 650 }
+.brand svg { fill: var(--pastel-accent) }
+.top nav { display: flex; gap: 1.25rem; flex: 1 }
+
+/* Documentation */
+.page { max-width: 78rem; margin: 0 auto; padding: 2.5rem clamp(1rem, 4vw, 2.5rem) 6rem }
+.page--guide, .page--translation { display: grid; grid-template-columns: minmax(0, 46rem) 15rem; gap: 4rem; justify-content: center }
+main { min-width: 0 }
+.summary { order: 2; align-self: start; position: sticky; top: 5.5rem; max-height: calc(100vh - 7rem); overflow-y: auto; font-size: .9rem; line-height: 1.4 }
+.summary summary { cursor: pointer; font-weight: 600 }
+.summary ul { margin: .75rem 0 0; padding: 0; list-style: none }
+.summary a { display: block; padding: .3rem 0; color: var(--pastel-ink-muted); text-decoration: none }
+.summary a:hover { color: var(--pastel-ink) }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance }
+h1 { margin: 0 0 1rem; font-size: clamp(1.9rem, 4vw, 2.5rem); letter-spacing: -.02em }
+main h2 { margin: 3.5rem 0 1rem; font-size: 1.6rem; letter-spacing: -.01em }
+main h3 { margin: 2.25rem 0 .75rem; font-size: 1.2rem }
+.anchor { color: inherit; text-decoration: none }
+.anchor:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px }
+p, ul, ol { margin: 0 0 1rem }
+li { margin-bottom: .35rem }
+code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .875em }
+:not(pre) > code { padding: .1em .35em; background: var(--pastel-accent-soft); border-radius: 5px; overflow-wrap: anywhere }
+pre { margin: 0 0 1.25rem; padding: 1rem 1.25rem; overflow-x: auto; border: 1px solid var(--pastel-border); border-radius: 12px; font-size: .9rem; line-height: 1.55; tab-size: 2 }
+pre.shiki { background: var(--pastel-surface) !important }
+main > .mermaid { margin-bottom: 1.25rem; padding: 1.5rem; overflow-x: auto; border: 1px solid var(--pastel-border); border-radius: 12px; text-align: center; line-height: 1.5 }
+.mermaid:not([data-drawn]) { color: transparent }
+.mermaid svg { max-width: 100%; height: auto }
+.pastel-table-scroll { margin-bottom: 1.25rem }
+.pastel-table { font-size: .925rem }
+.pastel-table :is(td, th) code { overflow-wrap: normal }
+
+/* Home and demos */
+.lead { max-width: 46rem; margin-bottom: 1.5rem; font-size: 1.15rem; color: var(--pastel-ink-muted) }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 2.5rem }
+.page--home h1 { font-size: clamp(2.2rem, 6vw, 3.5rem) }
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem; margin-top: 3.5rem }
+.points h2 { margin: 0 0 .5rem; font-size: 1.15rem }
+.tools { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 1rem 2rem }
+.choices { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1 1 30rem }
+.choices a { padding: .35rem .85rem; border: 1px solid var(--pastel-border-strong); border-radius: 99px; color: var(--pastel-ink); font-size: .95rem; text-decoration: none }
+.choices a:hover { background: var(--pastel-accent-soft) }
+.choices [aria-current] { background: var(--pastel-accent); border-color: var(--pastel-accent); color: var(--pastel-on-accent) }
+.screens { display: inline-flex; margin: 0 0 1rem; padding: 3px; border: 1px solid var(--pastel-border-strong); border-radius: 99px }
+.screens legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.screens label { padding: .25rem .85rem; border-radius: 99px; font-size: .95rem; cursor: pointer }
+.screens label:has(:checked) { background: var(--pastel-accent); color: var(--pastel-on-accent) }
+.screens label:has(:focus-visible) { outline: 2px solid var(--pastel-accent); outline-offset: 2px }
+.screens input { position: absolute; opacity: 0; pointer-events: none }
+.demo h2 { margin: 1.5rem 0 .25rem }
+.frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem }
+.frames figure { margin: 0 }
+.frames figcaption { display: flex; justify-content: space-between; margin-bottom: .5rem; font-size: .95rem; font-weight: 600 }
+.frames figcaption a { font-weight: 400 }
+.window { margin: 0 auto; overflow: hidden; background: #fff; border: 1px solid var(--pastel-border); border-radius: 12px }
+.window iframe { display: block; border: 0; transform-origin: 0 0; pointer-events: none }
+main > .demo > details, .demo details { margin-bottom: .75rem }
+.demo summary { cursor: pointer; font-weight: 600 }
+.demo details[open] summary { margin-bottom: .75rem }
+.warnings { font-size: .9rem; max-height: 20rem; overflow-y: auto }
+
+@media (max-width: 900px) {
+  .page--guide, .page--translation { display: block }
+  .summary { position: static; max-height: none; margin-bottom: 2rem; padding: .75rem 1rem; border: 1px solid var(--pastel-border); border-radius: 12px }
+}
+@media (max-width: 640px) {
+  .top { gap: .25rem 1rem }
+  .top nav { order: 3; flex: 1 0 100%; gap: 1.1rem; font-size: .95rem }
+  .language { margin-left: auto }
+  .frames { grid-template-columns: minmax(0, 1fr) }
+}

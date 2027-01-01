@@ -19,14 +19,15 @@ i, em, cite, dfn, var, address { font-style: italic }
 u, ins { text-decoration: underline }
 s, del, strike { text-decoration: line-through }
 a[href] { color: #0000ee; text-decoration: underline }
-small, sub, sup { font-size: 0.83em }
+small, sub, sup { font-size: smaller }
 code, kbd, samp, pre { font-family: monospace }
 pre { white-space: pre }
 mark { background-color: #ffff00 }
 ul, ol { padding-left: 40px }
 ul { list-style-type: disc }
 ol { list-style-type: decimal }
-th, center { text-align: center }
+center { text-align: center }
+th { text-align: center-by-default }
 td, th { vertical-align: middle; padding: 1px }
 hr { margin: 0.5em 0; border: 0 solid #808080; border-top-width: 1px }
 button, img { display: inline-block }

@@ -3,9 +3,9 @@
  * `bun run compare bootstrap` only shows the pages with this name.
  * `bun run compare` needs a browser: `bunx playwright install chromium`.
  */
-import {createRequire} from 'node:module';
 import {chromium} from 'playwright';
 import {translateFile} from '../src/file.ts';
+import {readPage} from './page.ts';
 
 type Word = {text: string; x: number; y: number; style: string; first: boolean};
 
@@ -51,18 +51,14 @@ async function read(html: string, width: number, isPage: boolean) {
   return result;
 }
 
-// Everything is rounded to whole pixels in a mail, which adds up a little from top to bottom
-const moved = (a: Word, b: Word) => a.text !== b.text || a.style !== b.style || Math.abs(a.x - b.x) > 2 || Math.abs(a.y - b.y) > 3 + a.y / 300;
+/** Sizes such as 26.944 px are rounded in a mail */
+const sameStyle = (a: string, b: string) => {
+  const [[size, weight], [otherSize, otherWeight]] = [a.split(' '), b.split(' ')];
+  return weight === otherWeight && Math.abs(parseFloat(size!) - parseFloat(otherSize!)) < 0.05;
+};
 
-/** The page with its stylesheets inside, since the browser does not look in npm packages */
-async function readPage(file: string): Promise<string> {
-  let html = await Bun.file(file).text();
-  for (const [link, href] of html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)) {
-    const css = await Bun.file(createRequire(file).resolve(href!)).text();
-    html = html.replace(link, () => `<style>${css}</style>`);
-  }
-  return html;
-}
+// Everything is rounded to whole pixels in a mail, which adds up a little from top to bottom
+const moved = (a: Word, b: Word) => a.text !== b.text || !sameStyle(a.style, b.style) || Math.abs(a.x - b.x) > 2 || Math.abs(a.y - b.y) > 3 + a.y / 300;
 
 const only = process.argv[2] ?? '';
 for (const name of [...new Bun.Glob('{pages,frameworks}/*.html').scanSync(TEST)].filter((name) => name.includes(only)).sort()) {

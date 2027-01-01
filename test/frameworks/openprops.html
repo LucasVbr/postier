@@ -1,1 +1,35 @@
-<!doctype html><html lang="en"><head><title>openprops</title><link rel="stylesheet" href="open-props/open-props.min.css"></head><body><style>body{font-family:var(--font-sans);color:var(--gray-9)}.c{padding:var(--size-5);background:var(--gray-1);border-radius:var(--radius-3);box-shadow:var(--shadow-2)}.c h2{font-size:var(--font-size-5);margin:0 0 var(--size-2)}.b{display:inline-block;padding:var(--size-2) var(--size-4);background:var(--indigo-7);color:white}</style><div class="c"><h2>Your order</h2><p>It left.</p><a class="b" href="https://e.com">Track it</a></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Props</title>
+  <link rel="stylesheet" href="open-props/open-props.min.css">
+  <style>
+    body { padding: var(--size-5); background: var(--gray-1); color: var(--gray-9); font-family: var(--font-sans); line-height: var(--font-lineheight-3) }
+    header { display: flex; justify-content: space-between; margin-bottom: var(--size-4) }
+    .card { padding: var(--size-5); background: white; border-radius: var(--radius-3); box-shadow: var(--shadow-2) }
+    h1 { margin: 0 0 var(--size-2); font-size: var(--font-size-4); line-height: var(--font-lineheight-1) }
+    h2 { margin: 0 0 var(--size-1); font-size: var(--font-size-1) }
+    p { margin: 0 }
+    .button { display: inline-block; margin-top: var(--size-4); padding: var(--size-2) var(--size-4); background: var(--indigo-7); color: white; border-radius: var(--radius-2); text-decoration: none }
+    .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--size-13), 1fr)); gap: var(--size-4); margin: var(--size-5) 0 }
+    .note { padding: var(--size-3) var(--size-4); background: var(--yellow-1); border-left: var(--border-size-3) solid var(--yellow-6) }
+    footer { margin-top: var(--size-5); text-align: center; font-size: var(--font-size-0); color: var(--gray-7) }
+  </style>
+</head>
+<body>
+  <header><strong>Atelier Nord</strong><span>Order 1042</span></header>
+  <div class="card">
+    <h1>Your order is on its way</h1>
+    <p>Hello Camille, your parcel left our workshop this morning. It should reach you on Thursday.</p>
+    <a class="button" href="https://example.com/track">Track my parcel</a>
+  </div>
+  <div class="columns">
+    <div><h2>Delivery address</h2><p>Camille Martin<br>12 rue des Lilas<br>31000 Toulouse</p></div>
+    <div><h2>Payment</h2><p>Visa ending in 4417<br>Charged today</p></div>
+  </div>
+  <p class="note">Someone must be at home to sign for it.</p>
+  <footer>You receive this email because you placed an order. <a href="https://example.com/contact">Contact us</a></footer>
+</body>
+</html>

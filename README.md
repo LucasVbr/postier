@@ -65,6 +65,8 @@ If you render your page with a template engine, translate the result. Placeholde
 
 ## Documentation
 
+It is also a website, with a demo for each CSS framework: **[projects.lucasvbr.dev/postier](https://projects.lucasvbr.dev/postier/)**
+
 | | English | Français |
 |---|---|---|
 | Write a mail: options, recipes, what each client shows | [Guide](docs/en/guide.md) | [Guide](docs/fr/guide.md) |
@@ -78,6 +80,7 @@ If you render your page with a template engine, translate the result. Placeholde
 | `bun run typecheck` | Check types |
 | `bun run compare` | Compare the position of every word with the browser. Needs `bunx playwright install chromium` |
 | `bun run docs` | Update the examples of the documentation |
+| `bun run site` | Build the website in `site/dist`. `bun run site:serve` shows it |
 | `bun run build` | Build the package for Node |
 
 ## License
