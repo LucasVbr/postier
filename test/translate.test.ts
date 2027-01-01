@@ -184,9 +184,17 @@ describe('content', () => {
     expect(content('<p>a <span style="margin:4px 8px">b</span></p>')).toContain('<span style="margin:0 8px">b</span>');
     expect(content('<p style="text-shadow:0 1px 2px #000">a</p>')).toContain('text-shadow:0 1px 2px #000');
   });
+  test('inherited link color, and bold inside light text', () => {
+    expect(content('<style>p { color: #123456 } a { color: inherit }</style><p><a href="https://a.fr">a</a>')).toContain('<a href="https://a.fr" style="color:#123456');
+    expect(content('<p style="font-weight:300">a <strong>b</strong></p>')).toContain('<strong style="font-weight:bold">');
+  });
   test('inherited borders and bullets', () => {
     expect(content('<table><tr style="border-color:#dddddd"><td style="border:inherit;border-bottom-width:1px;border-style:solid;border-width:0 0 1px;border-color:inherit">a</table>')).toContain('border-bottom:1px solid #dddddd');
     expect(content('<ul><li style="list-style:square">a</ul>')).toMatch(/<li style="[^"]*list-style-type:square/);
+  });
+  test('a <th> is centered, unless the table says something else', () => {
+    expect(content('<table><tr><th>a</table>')).toContain('text-align:center');
+    expect(content('<table style="text-align:left"><tr><th>a</table>')).not.toContain('text-align:center');
   });
   test('a table of data keeps the space between its cells', () => {
     expect(content('<table><tr><td>a</table>')).toContain('cellspacing="2"');

@@ -1,13 +1,18 @@
 import type {Css, Valign} from '../mail.ts';
 import {isGradient, type Side, type Style} from '../style.ts';
-import {call, resolveLengths, split, toColor, toPixels, toRgba} from '../values.ts';
+import {call, resolveLengths, roundWidths, split, toColor, toPixels, toRgba} from '../values.ts';
 
 const SIDES: Side[] = ['top', 'right', 'bottom', 'left'];
 
 export const borderWidth = (style: Style, side: Side) =>
   /^(none|hidden|auto)$/.test(style.get(`border-${side}-style`)) ? 0 : style.px(`border-${side}-width`);
 
-export const padding = (style: Style, width = 0) => SIDES.map((side) => Math.round(style.px(`padding-${side}`, width)));
+export function padding(style: Style, width = 0): number[] {
+  const [top, right, bottom, left] = SIDES.map((side) => style.px(`padding-${side}`, width)) as [number, number, number, number];
+  // 8.5 px above and below make 17, not 18
+  const [above, below] = roundWidths([top, bottom]) as [number, number];
+  return [above, Math.round(right), below, Math.round(left)];
+}
 
 export type Sides = Record<Side, number>;
 

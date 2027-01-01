@@ -1,4 +1,37 @@
-<!doctype html><html lang="en"><head><title>bulma</title><link rel="stylesheet" href="bulma/css/bulma.css"></head><body><section class="section"><div class="box"><h1 class="title">Your order</h1><p class="subtitle">It left</p><span class="tag is-primary">New</span><p>This morning.</p><a class="button is-primary" href="https://e.com">Track it</a></div>
-<div class="columns"><div class="column">Left column</div><div class="column">Right column</div></div><div class="notification is-warning">Be careful</div>
-<div class="level"><div class="level-left">Total</div><div class="level-right">24 €</div></div><div class="card"><div class="card-content">Card</div></div>
-<table class="table is-fullwidth"><tbody><tr><td>Pen</td><td>4 €</td></tr></tbody></table></section></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulma</title>
+  <link rel="stylesheet" href="bulma/css/bulma.css">
+</head>
+<body>
+  <section class="section">
+    <div class="level is-mobile">
+      <div class="level-left"><strong>Atelier Nord</strong></div>
+      <div class="level-right">Order 1042</div>
+    </div>
+    <div class="box">
+      <span class="tag is-success">Shipped</span>
+      <h1 class="title is-4 mt-2">Your order is on its way</h1>
+      <p class="mb-4">Hello Camille, your parcel left our workshop this morning. It should reach you on Thursday.</p>
+      <a class="button is-primary" href="https://example.com/track">Track my parcel</a>
+    </div>
+    <div class="columns">
+      <div class="column"><p class="has-text-weight-bold">Delivery address</p><p>Camille Martin<br>12 rue des Lilas<br>31000 Toulouse</p></div>
+      <div class="column"><p class="has-text-weight-bold">Payment</p><p>Visa ending in 4417<br>Charged today</p></div>
+    </div>
+    <div class="notification is-warning">Someone must be at home to sign for it.</div>
+      <table class="table is-fullwidth">
+        <thead><tr><th>Item</th><th>Quantity</th><th class="has-text-right">Price</th></tr></thead>
+        <tbody>
+          <tr><td>Notebook</td><td>2</td><td class="has-text-right">€24</td></tr>
+          <tr><td>Fountain pen</td><td>1</td><td class="has-text-right">€38</td></tr>
+          <tr><td><strong>Total</strong></td><td></td><td class="has-text-right"><strong>€62</strong></td></tr>
+        </tbody>
+      </table>
+    <p class="has-text-centered is-size-7">You receive this email because you placed an order. <a href="https://example.com/contact">Contact us</a></p>
+  </section>
+</body>
+</html>

@@ -109,7 +109,11 @@ export function inlineHtml(nodes: WebNode[], around: Style, context: Context, pr
       if (plain && !className && Object.keys(own).length === 0) return inner;
       const name = /^(a|b|strong|i|em|u|s|del|ins|small|sub|sup|code|kbd|samp|mark|abbr|cite|q|time|span)$/.test(tag) ? tag : 'span';
       const natural: Css = {strong: {'font-weight': 'bold'}, b: {'font-weight': 'bold'}, em: {'font-style': 'italic'}, i: {'font-style': 'italic'}}[name] as Css ?? {};
-      for (const [property, value] of Object.entries(natural)) if (own[property] === value) delete own[property];
+      for (const [property, value] of Object.entries(natural)) {
+        // <strong> is only "bolder": inside a light text, it would stop at the normal weight
+        const isLight = property === 'font-weight' && /^[1-3]00$/.test(outside['font-weight']!);
+        if (own[property] === value && !isLight) delete own[property];
+      }
       return `<${name}${attributes(node)}${className ? ` class="${className}"` : ''}${css(own)}>${inner}</${name}>`;
     })
     .join('');

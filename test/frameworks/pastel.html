@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pastel</title>
+  <link rel="stylesheet" href="@lucasvbr/pastel-css">
+  <link rel="stylesheet" href="@lucasvbr/pastel-tokens">
+  <style>
+    body { padding: var(--pastel-space-6); background: var(--pastel-background); color: var(--pastel-ink); font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5 }
+    header { display: flex; justify-content: space-between; margin-bottom: var(--pastel-space-4) }
+    h1 { margin: var(--pastel-space-3) 0 var(--pastel-space-2); font-size: 22px; line-height: 1.3 }
+    h2 { margin: 0 0 4px; font-size: 15px }
+    p { margin: 0 }
+    .pastel-card .pastel-button { margin-top: var(--pastel-space-4) }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pastel-space-4); margin: var(--pastel-space-6) 0 }
+    .pastel-table { margin-top: var(--pastel-space-4) }
+    footer { margin-top: var(--pastel-space-6); text-align: center; font-size: 13px; color: var(--pastel-ink-muted) }
+    @media (max-width: 480px) { .columns { grid-template-columns: 1fr } }
+  </style>
+</head>
+<body>
+  <header><strong>Atelier Nord</strong><span>Order 1042</span></header>
+  <div class="pastel-card">
+    <span class="pastel-badge pastel-badge--success">Shipped</span>
+    <h1>Your order is on its way</h1>
+    <p>Hello Camille, your parcel left our workshop this morning. It should reach you on Thursday.</p>
+    <a class="pastel-button pastel-button--primary" href="https://example.com/track">Track my parcel</a>
+  </div>
+  <div class="columns">
+    <div><h2>Delivery address</h2><p>Camille Martin<br>12 rue des Lilas<br>31000 Toulouse</p></div>
+    <div><h2>Payment</h2><p>Visa ending in 4417<br>Charged today</p></div>
+  </div>
+  <div class="pastel-alert pastel-alert--warning">
+    <div class="pastel-alert__content"><p class="pastel-alert__title">Delivery on Thursday</p><div class="pastel-alert__body">Someone must be at home to sign for it.</div></div>
+  </div>
+  <table class="pastel-table">
+    <thead><tr><th>Item</th><th>Quantity</th><th class="pastel-table__num">Price</th></tr></thead>
+    <tbody>
+      <tr><td>Notebook</td><td>2</td><td class="pastel-table__num">€24</td></tr>
+      <tr><td>Fountain pen</td><td>1</td><td class="pastel-table__num">€38</td></tr>
+      <tr><td><strong>Total</strong></td><td></td><td class="pastel-table__num"><strong>€62</strong></td></tr>
+    </tbody>
+  </table>
+  <footer>You receive this email because you placed an order. <a class="pastel-link" href="https://example.com/contact">Contact us</a></footer>
+</body>
+</html>

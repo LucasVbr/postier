@@ -140,6 +140,7 @@ function expand(property: string, value: string): [string, string][] {
     const names = part ? SIDES.map((side) => `border-${side}-${part}`)
       : property === 'flex' ? ['flex-grow', 'flex-shrink', 'flex-basis']
       : property === 'gap' ? ['row-gap', 'column-gap']
+      : SUPPORTED.has(property) ? []
       : [...SUPPORTED].filter((name) => name.startsWith(`${property}-`) && !/^border-(collapse|spacing)$/.test(name));
     if (property === 'font') names.push('line-height');
     return names.length > 0 ? names.map((name) => [name, value]) : [[property, value]];
@@ -438,6 +439,8 @@ export function computeStyles(
         if (text === 'inherit') values.set(property, {value: parent?.get(property) ?? INITIAL[property] ?? 'auto', at});
         else if (text === 'initial') values.delete(property);
         else if (text === 'unset' || text === 'revert') unset(property);
+        // Browsers only center a <th> when nothing around it says something else
+        else if (text === 'center-by-default') values.set(property, {value: parent?.get(property) === 'start' ? 'center' : parent!.get(property), at});
         else if (property === 'color') values.set(property, {value: text.replace(/currentcolor/gi, parent?.get('color') ?? INITIAL.color!), at});
         else values.set(property, {value: text, at});
       }
