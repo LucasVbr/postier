@@ -32,12 +32,10 @@ Postier n'envoie rien : il rend du HTML, que tu donnes à ton service d'envoi.
 
 ## 2. Ton premier mail
 
-Postier n'est pas encore sur npm. Pour l'essayer, récupère le dépôt et installe ses dépendances :
+Installe postier dans ton projet (avec npm : `npm install --save-dev @lucasvbr/postier`) :
 
 ```bash
-git clone https://github.com/LucasVbr/postier.git
-cd postier
-bun install
+bun add --dev @lucasvbr/postier
 ```
 
 Crée une page `bienvenue.html` :
@@ -68,7 +66,7 @@ Crée une page `bienvenue.html` :
 Puis traduis-la :
 
 ```bash
-bun run postier bienvenue.html -o mail.html
+bunx postier bienvenue.html -o mail.html
 ```
 
 Ouvre `mail.html` dans ton navigateur : il doit ressembler à ta page. C'est ce fichier que tu envoies.
@@ -76,7 +74,7 @@ Ouvre `mail.html` dans ton navigateur : il doit ressembler à ta page. C'est ce 
 ## 3. La ligne de commande
 
 ```bash
-bun run postier <page.html> [options]
+bunx postier <page.html> [options]
 ```
 
 | Option | Rôle |
@@ -95,7 +93,7 @@ Les erreurs et les avertissements vont sur la sortie d'erreur, donc ils ne se m�
 ### `translateFile()` : depuis un fichier
 
 ```ts
-import {translateFile} from 'postier/file';
+import {translateFile} from '@lucasvbr/postier/file';
 
 const mail = await translateFile('bienvenue.html');
 ```
@@ -105,7 +103,7 @@ Elle lit la page et ses feuilles de style. Il lui faut un disque, donc Bun ou No
 ### `translate()` : depuis du texte
 
 ```ts
-import {translate} from 'postier';
+import {translate} from '@lucasvbr/postier';
 
 const mail = translate(html, {css: '.carte { padding: 32px }'});
 ```
@@ -125,7 +123,7 @@ Elle ne lit aucun fichier : du texte entre, du texte sort. Une page avec un `<li
 Un **avertissement** n'empêche rien, il signale un détail perdu. Une **erreur** lance une `PostierError`, qui contient tous les problèmes d'un coup :
 
 ```ts
-import {describe, PostierError, translate} from 'postier';
+import {describe, PostierError, translate} from '@lucasvbr/postier';
 
 try {
   const mail = translate(html, {onWarning: (problem) => console.warn(describe(problem))});
@@ -187,7 +185,7 @@ Avec Tailwind, construis d'abord le CSS :
 
 ```bash
 bunx @tailwindcss/cli -i input.css -o mail.css
-bun run postier mail.html -o resultat.html
+bunx postier mail.html -o resultat.html
 ```
 
 Ce qu'un framework fait avec du JavaScript (menus, fenêtres), avec `:hover` ou avec `position` n'a pas sa place dans un mail. Les avertissements à ce sujet sont normaux.
