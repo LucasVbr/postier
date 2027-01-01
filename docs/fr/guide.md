@@ -66,7 +66,7 @@ Crée une page `bienvenue.html` :
 Puis traduis-la :
 
 ```bash
-bunx postier bienvenue.html -o mail.html
+bunx @lucasvbr/postier bienvenue.html -o mail.html
 ```
 
 Ouvre `mail.html` dans ton navigateur : il doit ressembler à ta page. C'est ce fichier que tu envoies.
@@ -74,7 +74,7 @@ Ouvre `mail.html` dans ton navigateur : il doit ressembler à ta page. C'est ce 
 ## 3. La ligne de commande
 
 ```bash
-bunx postier <page.html> [options]
+bunx @lucasvbr/postier <page.html> [options]
 ```
 
 | Option | Rôle |
@@ -185,7 +185,7 @@ Avec Tailwind, construis d'abord le CSS :
 
 ```bash
 bunx @tailwindcss/cli -i input.css -o mail.css
-bunx postier mail.html -o resultat.html
+bunx @lucasvbr/postier mail.html -o resultat.html
 ```
 
 Ce qu'un framework fait avec du JavaScript (menus, fenêtres), avec `:hover` ou avec `position` n'a pas sa place dans un mail. Les avertissements à ce sujet sont normaux.

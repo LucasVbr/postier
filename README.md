@@ -36,7 +36,7 @@ const other = translate(html, {css});
 Or from a terminal:
 
 ```bash
-bunx postier welcome.html -o mail.html
+bunx @lucasvbr/postier welcome.html -o mail.html
 ```
 
 | Option | Default | Description |

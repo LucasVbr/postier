@@ -66,7 +66,7 @@ Create a page named `welcome.html`:
 Then translate it:
 
 ```bash
-bunx postier welcome.html -o mail.html
+bunx @lucasvbr/postier welcome.html -o mail.html
 ```
 
 Open `mail.html` in your browser: it should look like your page. This is the file you send.
@@ -74,7 +74,7 @@ Open `mail.html` in your browser: it should look like your page. This is the fil
 ## 3. The command line
 
 ```bash
-bunx postier <page.html> [options]
+bunx @lucasvbr/postier <page.html> [options]
 ```
 
 | Option | Description |
@@ -185,7 +185,7 @@ With Tailwind, build the CSS first:
 
 ```bash
 bunx @tailwindcss/cli -i input.css -o mail.css
-bunx postier mail.html -o result.html
+bunx @lucasvbr/postier mail.html -o result.html
 ```
 
 What a framework does with JavaScript (menus, dialogs), with `:hover` or with `position` has no place in an email. Warnings about it are normal.
