@@ -1,15 +1,50 @@
 {
   "name": "postier",
-  "module": "index.ts",
+  "version": "0.0.0",
+  "description": "Write emails like web pages: translates flexbox, grid and modern CSS into email-safe tables",
   "type": "module",
   "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./file": {
+      "types": "./dist/file.d.ts",
+      "import": "./dist/file.js"
+    }
+  },
+  "bin": {
+    "postier": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "typecheck": "bun check"
+    "postier": "bun src/cli.ts",
+    "typecheck": "bun check",
+    "test": "bun test",
+    "build": "rm -rf dist && bun build src/index.ts src/file.ts src/cli.ts --outdir dist --target node --packages external --splitting && tsc -p tsconfig.build.json",
+    "compare": "bun scripts/compare.ts",
+    "docs": "bun scripts/docs.ts"
+  },
+  "dependencies": {
+    "css-select": "^7.0.0",
+    "css-tree": "^3.2.1",
+    "domhandler": "^6.0.1",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "^1.5.0",
+    "@types/css-tree": "^3.2.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
   },
-  "peerDependencies": {
-    "typescript": "^7"
-  }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LucasVbr/postier.git"
+  },
+  "author": "Lucàs Vabre"
 }

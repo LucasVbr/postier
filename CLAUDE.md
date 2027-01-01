@@ -1,3 +1,16 @@
+# postier
+
+Translates modern HTML and CSS into email-safe tables. Read `docs/traduction.md` (French) first: it explains every step and rule.
+
+HTML + CSS -> web model (`src/web.ts`) -> rules (`src/rules/`) -> mail model (`src/mail.ts`) -> HTML (`src/generate.ts`)
+
+- Never lose something silently: an error if the layout would be wrong, a warning if only a detail is lost. Both name the file and line.
+- `translate()` stays pure, without access to files. `src/file.ts` and `src/cli.ts` read the disk, and must run in Node too.
+- Widths in the mail model are whole pixels, already computed.
+- For a new rule: add a test, and a case in `test/pages/`, then run `bun test`, `bun run typecheck` and `bun run compare`.
+- Run `bun run docs` when the output changes: a test checks the examples of the documentation.
+- Commits and PRs in English. The documentation in `docs/` is in French. Don't publish on npm without asking.
+
 Default to using Bun instead of Node.js.
 
 - Use `bun <file>` instead of `node <file>` or `ts-node <file>`
@@ -37,81 +50,3 @@ Use `bun check` to type check the project. It reads `tsconfig.json` and reports 
 
 - `bun check src/index.ts` checks one file and what it imports
 - `bun --check src/index.ts`, `bun test --check` and `bun build --check` type check first, and do nothing else if there is an error
-
-## Frontend
-
-Use HTML imports with `Bun.serve()`. Don't use `vite`. HTML imports fully support React, CSS, Tailwind.
-
-Server:
-
-```ts#index.ts
-import index from "./index.html"
-
-const isDevelopment =
-  process.env.NODE_ENV !== "production" &&
-  process.execArgv.some((flag) => flag === "--hot" || flag === "--watch");
-
-Bun.serve({
-  routes: {
-    "/": index,
-    "/api/users/:id": {
-      GET: (req) => {
-        return new Response(JSON.stringify({ id: req.params.id }));
-      },
-    },
-  },
-  // optional websocket support
-  websocket: {
-    open: (ws) => {
-      ws.send("Hello, world!");
-    },
-    message: (ws, message) => {
-      ws.send(message);
-    },
-    close: (ws) => {
-      // handle close
-    }
-  },
-  development: isDevelopment && {
-    hmr: true,
-    console: true,
-  }
-})
-```
-
-HTML files can import .tsx, .jsx or .js files directly and Bun's bundler will transpile & bundle automatically. `<link>` tags can point to stylesheets and Bun's CSS bundler will bundle.
-
-```html#index.html
-<html>
-  <body>
-    <h1>Hello, world!</h1>
-    <script type="module" src="./frontend.tsx"></script>
-  </body>
-</html>
-```
-
-With the following `frontend.tsx`:
-
-```tsx#frontend.tsx
-import React from "react";
-import { createRoot } from "react-dom/client";
-
-// import .css files directly and it works
-import './index.css';
-
-const root = createRoot(document.body);
-
-export default function Frontend() {
-  return <h1>Hello, world!</h1>;
-}
-
-root.render(<Frontend />);
-```
-
-Then, run index.ts
-
-```sh
-bun --hot ./index.ts
-```
-
-For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.

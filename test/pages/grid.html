@@ -1,0 +1,13 @@
+<style>
+  body { font: 15px/1.4 Arial, sans-serif; margin: 0 }
+  .grid { display: grid; margin-bottom: 16px; gap: 12px; background: #fee }
+  .grid > div { background: #fcc; padding: 8px }
+</style>
+<div class="grid" style="grid-template-columns: 1fr 2fr"><div>1fr</div><div>2fr</div><div>encore 1fr</div><div>encore 2fr avec du texte</div></div>
+<div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 20px 8px"><div>a</div><div>b</div><div>c</div><div>d</div><div>e</div></div>
+<div class="grid" style="grid-template-columns: 100px minmax(0, 1fr) 20%"><div>100</div><div>le reste</div><div>20 %</div></div>
+<div class="grid" style="grid-template-columns: auto 1fr"><div>Étiquette</div><div>Valeur</div><div>Une plus longue</div><div>Autre</div></div>
+<div class="grid" style="grid-template-columns: repeat(4, 1fr)"><div style="grid-column: span 2">deux</div><div>un</div><div>un</div><div style="grid-column: 2 / 4">du 2 au 4</div><div style="grid-column: 1 / -1">toute la ligne</div></div>
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))"><div>x</div><div>y</div><div>z</div></div>
+<div class="grid" style="grid-template-columns: 1fr 1fr; align-items: center; justify-items: center"><div>centré</div><div>une cellule avec assez de texte pour prendre deux lignes entières</div></div>
+<div class="grid"><div>une seule</div><div>colonne</div></div>

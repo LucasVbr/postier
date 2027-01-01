@@ -1,0 +1,20 @@
+<style>
+  body { font-family: Arial, sans-serif; font-size: 16px; line-height: 1.4; margin: 0; color: #111; background: #fff }
+  .tile { display: flex; gap: 12px; align-items: center; text-decoration: none; color: #111; border: 1px solid #ddd; padding: 12px; margin-bottom: 12px }
+  .tile img { width: 48px; height: 48px }
+  .tile h3 { margin: 0; font-size: 16px } .tile p { margin: 0; font-size: 13px; color: #555 }
+  .actions { display: flex; gap: 8px; margin: 12px 0 }
+  .actions a { flex: 1; padding: 10px; background: #0a7; color: #fff; text-align: center; text-decoration: none }
+  .wrap { display: flex; flex-wrap: wrap; gap: 16px } .wrap > div { flex: 1 1 250px; background: #eee; padding: 10px }
+  .outer { display: flex; gap: 20px; padding: 20px; background: #f0f0ff } .outer > div { flex: 1 }
+  .inner { display: grid; grid-template-columns: 40px 1fr; gap: 8px }
+  .stack { display: flex; flex-direction: column; gap: 8px; max-width: 300px; margin: 16px auto }
+  .badge { background: #fd0; padding: 2px 6px; border-radius: 4px; font-size: 12px }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee } .outer { background: #223 } }
+</style>
+<a class="tile" href="https://example.com/1"><img src="https://example.com/i.png" alt="" width="48"><div><h3>Une carte cliquable</h3><p>Tout le bloc est un lien</p></div></a>
+<div class="actions"><a href="https://example.com/a">Accepter</a><a href="https://example.com/b">Refuser</a></div>
+<div class="wrap"><div>Colonne une</div><div>Colonne deux</div></div>
+<div class="outer"><div><div class="inner"><b>1.</b><span>Une liste imbriquée dans une colonne</span><b>2.</b><span>Deuxième point</span></div></div><div>Texte à droite avec un <span class="badge">badge</span> au milieu</div></div>
+<div class="stack"><div>Un</div><a href="https://example.com/c" style="background:#333;color:#fff;padding:8px;text-align:center">Bouton étiré</a><div style="text-align:right">Fin</div></div>
+<p>Bonjour {{prenom}} &amp; compagnie, 1 &lt; 2</p>
