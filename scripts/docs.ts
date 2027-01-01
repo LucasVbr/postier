@@ -1,7 +1,10 @@
 /** Writes the result of each example of the documentation: `bun run docs` */
-import {translate} from '../src/index.ts';
+import {describe, PostierError, translate, type Problem} from '../src/index.ts';
 
-const DOC = new URL('../docs/traduction.md', import.meta.url);
+const DOCS = new URL('../docs/', import.meta.url).pathname;
+
+export const readDocs = () =>
+  Promise.all([...new Bun.Glob('*/*.md').scanSync(DOCS)].sort().map(async (name) => ({name, path: DOCS + name, text: await Bun.file(DOCS + name).text()})));
 
 /** The useful part of a mail, without what repeats on every line */
 function excerpt(html: string): string {
@@ -19,8 +22,34 @@ function excerpt(html: string): string {
     .replaceAll('font-family:Times, serif;font-size:16px;color:#000000', '…');
 }
 
-/** Every ```html block followed by "Devient :" and another block */
-export const update = (doc: string) =>
-  doc.replace(/(```html\n([\s\S]*?)```\n\nDevient :\n\n```html\n)[\s\S]*?```/g, (_, start: string, input: string) => `${start}${excerpt(input)}\n\`\`\``);
+/** What the terminal shows for a page */
+export function problems(html: string): string {
+  const list: Problem[] = [];
+  try {
+    translate(html, {onWarning: (problem) => list.push(problem)});
+  } catch (error) {
+    if (!(error instanceof PostierError)) throw error;
+    list.push(...error.problems);
+  }
+  return list.map((problem) => `${problem.level.padEnd(8)} ${describe({...problem, source: 'mail.html'})}`).join('\n');
+}
 
-if (import.meta.main) await Bun.write(DOC, update(await Bun.file(DOC).text()));
+/** What follows an example, in each language, and how to write it again */
+const RESULTS: [words: string, language: string, write: (html: string) => string][] = [
+  ['Devient|Becomes', 'html', excerpt],
+  ['Le mail complet|The whole mail', 'html', (html) => translate(html).trimEnd()],
+  ['Affiche|Prints', '', problems],
+];
+
+/** Every ```html block followed by one of these words and another block */
+export const update = (doc: string) =>
+  RESULTS.reduce(
+    (text, [words, language, write]) =>
+      text.replace(
+        new RegExp(`(\`\`\`html\\n((?:(?!\`\`\`)[\\s\\S])*)\`\`\`\\n\\n(?:${words}) ?:\\n\\n\`\`\`${language}\\n)[\\s\\S]*?\`\`\``, 'g'),
+        (_, start: string, input: string) => `${start}${write(input)}\n\`\`\``,
+      ),
+    doc,
+  );
+
+if (import.meta.main) for (const {path, text} of await readDocs()) await Bun.write(path, update(text));

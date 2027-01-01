@@ -1,6 +1,6 @@
 # postier
 
-Translates modern HTML and CSS into email-safe tables. Read `docs/traduction.md` (French) first: it explains every step and rule.
+Translates modern HTML and CSS into email-safe tables. Read `docs/en/translation.md` first: it explains every step and rule.
 
 HTML + CSS -> web model (`src/web.ts`) -> rules (`src/rules/`) -> mail model (`src/mail.ts`) -> HTML (`src/generate.ts`)
 
@@ -9,7 +9,7 @@ HTML + CSS -> web model (`src/web.ts`) -> rules (`src/rules/`) -> mail model (`s
 - Widths in the mail model are whole pixels, already computed.
 - For a new rule: add a test, and a case in `test/pages/`, then run `bun test`, `bun run typecheck` and `bun run compare`.
 - Run `bun run docs` when the output changes: a test checks the examples of the documentation.
-- Commits and PRs in English. The documentation in `docs/` is in French. Don't publish on npm without asking.
+- Commits and PRs in English. The documentation exists in English (`docs/en/`) and French (`docs/fr/`): change both together, a test checks that they have the same structure. Don't publish on npm without asking.
 
 Default to using Bun instead of Node.js.
 

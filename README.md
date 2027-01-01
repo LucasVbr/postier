@@ -62,9 +62,12 @@ mail.css:12: "position: absolute" is impossible in a mail: use flex or grid
 
 If you render your page with a template engine, translate the result. Placeholders such as `{{name}}` are kept as they are.
 
-## How it works
+## Documentation
 
-[docs/traduction.md](docs/traduction.md) explains every step and every rule (in French).
+| | English | Français |
+|---|---|---|
+| Write a mail: options, recipes, what each client shows | [Guide](docs/en/guide.md) | [Guide](docs/fr/guide.md) |
+| How the translation works, step by step | [Translation](docs/en/translation.md) | [Traduction](docs/fr/traduction.md) |
 
 ## Development
 

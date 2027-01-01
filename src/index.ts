@@ -1,6 +1,6 @@
 import {translatePage, type Options} from './translate.ts';
 
-export {PostierError, type Problem} from './problems.ts';
+export {describe, PostierError, type Problem} from './problems.ts';
 export type {Options} from './translate.ts';
 
 /**
