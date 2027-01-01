@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/icon-dark.svg">
+  <img src="docs/icon-light.svg" alt="" width="72" height="72">
+</picture>
+
 # postier
 
 Write emails like web pages. Postier translates flexbox, grid and modern CSS into the tables that every email client understands, even old Outlook.
