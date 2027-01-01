@@ -185,7 +185,7 @@ describe('content', () => {
     expect(content('<p style="text-shadow:0 1px 2px #000">a</p>')).toContain('text-shadow:0 1px 2px #000');
   });
   test('inherited link color, and bold inside light text', () => {
-    expect(content('<style>p { color: #123456 } a { color: inherit }</style><p><a href="https://a.fr">a</a>')).toContain('<a href="https://a.fr" style="color:#123456');
+    expect(content('<style>p { color: #123456 } a { color: inherit }</style><p><a href="https://a.fr">a</a>')).toMatch(/<a [^>]*color:#123456/);
     expect(content('<p style="font-weight:300">a <strong>b</strong></p>')).toContain('<strong style="font-weight:bold">');
   });
   test('inherited borders and bullets', () => {

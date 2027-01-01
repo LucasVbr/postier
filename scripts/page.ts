@@ -2,7 +2,7 @@ import {createRequire} from 'node:module';
 import {dirname, resolve} from 'node:path';
 
 /** A stylesheet with its `@import` inside. Files are found next to the one that asks for them, then in npm packages. */
-async function readSheet(name: string, from: string): Promise<string> {
+export async function readSheet(name: string, from: string): Promise<string> {
   const near = resolve(dirname(from), name);
   const file = (await Bun.file(near).exists()) ? near : createRequire(from).resolve(name);
   let css = await Bun.file(file).text();
