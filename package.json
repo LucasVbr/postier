@@ -1,9 +1,8 @@
 {
   "name": "postier",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Write emails like web pages: translates flexbox, grid and modern CSS into email-safe tables",
   "type": "module",
-  "private": true,
   "workspaces": ["site"],
   "license": "MIT",
   "exports": {
@@ -17,7 +16,7 @@
     }
   },
   "bin": {
-    "postier": "./dist/cli.js"
+    "postier": "dist/cli.js"
   },
   "files": [
     "dist"
