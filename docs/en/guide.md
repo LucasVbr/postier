@@ -32,12 +32,10 @@ Postier sends nothing: it returns HTML, which you give to your sending service.
 
 ## 2. Your first email
 
-Postier is not on npm yet. To try it, clone the repository and install its dependencies:
+Install postier in your project (with npm: `npm install --save-dev @lucasvbr/postier`):
 
 ```bash
-git clone https://github.com/LucasVbr/postier.git
-cd postier
-bun install
+bun add --dev @lucasvbr/postier
 ```
 
 Create a page named `welcome.html`:
@@ -68,7 +66,7 @@ Create a page named `welcome.html`:
 Then translate it:
 
 ```bash
-bun run postier welcome.html -o mail.html
+bunx postier welcome.html -o mail.html
 ```
 
 Open `mail.html` in your browser: it should look like your page. This is the file you send.
@@ -76,7 +74,7 @@ Open `mail.html` in your browser: it should look like your page. This is the fil
 ## 3. The command line
 
 ```bash
-bun run postier <page.html> [options]
+bunx postier <page.html> [options]
 ```
 
 | Option | Description |
@@ -95,7 +93,7 @@ Errors and warnings go to the error output, so they never mix with the email. On
 ### `translateFile()`: from a file
 
 ```ts
-import {translateFile} from 'postier/file';
+import {translateFile} from '@lucasvbr/postier/file';
 
 const mail = await translateFile('welcome.html');
 ```
@@ -105,7 +103,7 @@ It reads the page and its stylesheets. It needs a disk, so Bun or Node.
 ### `translate()`: from text
 
 ```ts
-import {translate} from 'postier';
+import {translate} from '@lucasvbr/postier';
 
 const mail = translate(html, {css: '.card { padding: 32px }'});
 ```
@@ -125,7 +123,7 @@ It reads no file: text in, text out. A page with a `<link>` or an `@import` is r
 A **warning** stops nothing, it points out a lost detail. An **error** throws a `PostierError`, which holds all the problems at once:
 
 ```ts
-import {describe, PostierError, translate} from 'postier';
+import {describe, PostierError, translate} from '@lucasvbr/postier';
 
 try {
   const mail = translate(html, {onWarning: (problem) => console.warn(describe(problem))});
@@ -187,7 +185,7 @@ With Tailwind, build the CSS first:
 
 ```bash
 bunx @tailwindcss/cli -i input.css -o mail.css
-bun run postier mail.html -o result.html
+bunx postier mail.html -o result.html
 ```
 
 What a framework does with JavaScript (menus, dialogs), with `:hover` or with `position` has no place in an email. Warnings about it are normal.
