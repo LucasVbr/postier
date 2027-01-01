@@ -1,7 +1,7 @@
 /** Writes the result of each example of the documentation: `bun run docs` */
 import {describe, PostierError, translate, type Problem} from '../src/index.ts';
 
-const DOCS = new URL('../docs/', import.meta.url).pathname;
+const DOCS = new URL('../../../docs/', import.meta.url).pathname;
 
 export const readDocs = () =>
   Promise.all([...new Bun.Glob('*/*.md').scanSync(DOCS)].sort().map(async (name) => ({name, path: DOCS + name, text: await Bun.file(DOCS + name).text()})));

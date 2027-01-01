@@ -1,0 +1,62 @@
+{
+  "name": "@lucasvbr/postier",
+  "version": "0.1.2",
+  "description": "Write emails like web pages: translates flexbox, grid and modern CSS into email-safe tables",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./file": {
+      "types": "./dist/file.d.ts",
+      "import": "./dist/file.js"
+    }
+  },
+  "bin": {
+    "postier": "dist/cli.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && bun build src/index.ts src/file.ts src/cli.ts --outdir dist --target node --packages external --splitting && tsc -p tsconfig.build.json",
+    "prepublishOnly": "bun run build",
+    "postier": "bun src/cli.ts",
+    "compare": "bun scripts/compare.ts",
+    "docs": "bun scripts/docs.ts"
+  },
+  "dependencies": {
+    "css-select": "^7.0.0",
+    "css-tree": "^3.2.1",
+    "domhandler": "^6.0.1",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2"
+  },
+  "devDependencies": {
+    "@lucasvbr/pastel-css": "^0.6.0",
+    "@lucasvbr/pastel-tokens": "^0.2.0",
+    "@picocss/pico": "^2.1.1",
+    "@types/css-tree": "^3.2.0",
+    "bootstrap": "^5.3.9",
+    "bulma": "^1.0.4",
+    "foundation-sites": "^6.9.0",
+    "milligram": "^1.4.1",
+    "open-props": "^1.7.23",
+    "playwright": "^1.66.1",
+    "simpledotcss": "^2.3.10",
+    "water.css": "^2.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LucasVbr/postier.git",
+    "directory": "packages/postier"
+  },
+  "homepage": "https://projects.lucasvbr.dev/postier/",
+  "bugs": "https://github.com/LucasVbr/postier/issues",
+  "author": "Lucàs Vabre"
+}

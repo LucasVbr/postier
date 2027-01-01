@@ -10,7 +10,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'postier',
-      logo: {light: '../docs/icon-light.svg', dark: '../docs/icon-dark.svg', alt: ''},
+      logo: {light: '../../docs/icon-light.svg', dark: '../../docs/icon-dark.svg', alt: ''},
       favicon: '/favicon.svg',
       social: [
         {icon: 'github', label: 'GitHub', href: 'https://github.com/LucasVbr/postier'},

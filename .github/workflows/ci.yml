@@ -31,5 +31,5 @@ jobs:
       - name: Try the built package in Node
         run: |
           bun run build
-          node dist/cli.js test/pages/card.html --strict -o card.html
+          node packages/postier/dist/cli.js packages/postier/test/pages/card.html --strict -o card.html
           grep -q "Voir ma commande" card.html

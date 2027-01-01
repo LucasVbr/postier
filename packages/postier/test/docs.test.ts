@@ -3,7 +3,7 @@ import {dirname, resolve} from 'node:path';
 import {problems, readDocs, update} from '../scripts/docs.ts';
 
 const docs = await readDocs();
-const README = {name: 'README.md', path: new URL('../README.md', import.meta.url).pathname};
+const README = {name: 'README.md', path: new URL('../../../README.md', import.meta.url).pathname};
 
 /** The address that GitHub gives to a title */
 const slug = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-');
