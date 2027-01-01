@@ -138,6 +138,12 @@ describe('content', () => {
     const html = content('<a href="https://a.fr" style="display:inline-flex;align-items:center;box-sizing:border-box;min-height:40px;padding:0 16px;line-height:20px;background:#000">Go</a>');
     expect(html).toContain('padding:10px 16px');
   });
+  test('white-space and text-shadow stay on the text', () => {
+    expect(content('<p style="white-space:nowrap">a b</p>')).toContain('white-space:nowrap');
+    expect(content('<p>a <span style="white-space:nowrap">b c</span></p>')).toContain('<span style="white-space:nowrap">b c</span>');
+    expect(content('<p>a <span style="margin:4px 8px">b</span></p>')).toContain('<span style="margin:0 8px">b</span>');
+    expect(content('<p style="text-shadow:0 1px 2px #000">a</p>')).toContain('text-shadow:0 1px 2px #000');
+  });
   test('a link around blocks is repeated on each text', () => {
     const html = content('<a href="https://a.fr" style="display:block"><h2>a</h2><p>b</p></a>');
     expect(html.match(/<a href="https:\/\/a.fr"/g)).toHaveLength(2);
@@ -164,6 +170,9 @@ describe('problems', () => {
     ['<p style="color:var(--x)">a', 'does not exist'],
     ['<p style="color:lab(50% 0 0)">a', 'not a color'],
     ['<p style="margin-top:-1px">a', 'negative'],
+    ['<p style="direction:rtl">a', 'left to right'],
+    ['<div style="display:grid;grid-auto-flow:row dense"><p>a</p></div>', 'not supported'],
+    ['<html dir="rtl"><p>a', 'left to right'],
     ['<div style="display:grid;grid-template-areas:\'a\'"><p>a</p></div>', 'grid-column'],
     ['<img src="https://a.fr/a.png" alt="">', 'needs a width'],
     ['<link rel="stylesheet" href="a.css">', 'translateFile'],

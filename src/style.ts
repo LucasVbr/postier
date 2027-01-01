@@ -19,6 +19,7 @@ const INITIAL: Record<string, string> = {
   'text-align': 'start',
   'text-transform': 'none',
   'text-decoration': 'none',
+  'text-shadow': 'none',
   'white-space': 'normal',
   'list-style-type': 'disc',
   'flex-direction': 'row',
@@ -262,10 +263,11 @@ function check(property: string, value: string): [level: 'error' | 'warning', me
   if (property === 'display' && !/^(none|block|inline|inline-block|flow-root|list-item|flex|inline-flex|grid|inline-grid|table.*)$/.test(value)) {
     return ['error', `${text} is not supported`];
   }
-  if (/^grid-auto-flow$/.test(property) && !/^row( dense)?$/.test(value)) return ['error', `${text} is not supported`];
+  if (/^grid-auto-flow$/.test(property) && value !== 'row') return ['error', `${text} is not supported`];
   if (/^grid-(template|auto)-rows$/.test(property) && !/^(auto|none|min-content|max-content|1fr)$/.test(value)) {
     return ['warning', `${text} is ignored: rows follow their content`];
   }
+  if (property === 'direction' && value === 'rtl') return ['error', `${text} is not supported yet: postier only writes from left to right`];
   if (/^(z-index|visibility)$/.test(property)) return ['warning', `${text} is ignored`];
   if (SUPPORTED.has(property) || COPIED.has(property) || /^border-.*radius$/.test(property) || SILENT.test(property)) return undefined;
   return ['warning', `${text} is ignored: it has no equivalent in a mail`];
@@ -426,7 +428,7 @@ export function computeStyles(
 
 /** The old presentation attributes that still make sense, as if they were CSS */
 function readAttributes(element: Element, at: At): Rule[] {
-  const {width, height, align, valign, bgcolor} = element.attribs;
+  const {width, height, align, valign, bgcolor, dir} = element.attribs;
   const size = (value: string) => (/^\d+$/.test(value) ? `${value}px` : value);
   const pairs: [string, string | undefined][] = [
     ['width', width && size(width)],
@@ -434,6 +436,7 @@ function readAttributes(element: Element, at: At): Rule[] {
     ['text-align', align],
     ['vertical-align', valign],
     ['background-color', bgcolor],
+    ['direction', dir?.toLowerCase()],
   ];
   const declarations = pairs
     .filter((pair): pair is [string, string] => Boolean(pair[1]))

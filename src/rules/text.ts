@@ -23,6 +23,9 @@ export function textCss(style: Style, behind: string): Css {
     'letter-spacing': style.get('letter-spacing') === 'normal' ? 'normal' : `${round(style.px('letter-spacing'))}px`,
     'text-transform': style.get('text-transform'),
     'text-decoration': style.get('text-decoration'),
+    'text-shadow': style.get('text-shadow'),
+    // The spaces and line breaks of `pre` are written in the text itself
+    'white-space': style.get('white-space') === 'nowrap' ? 'nowrap' : 'normal',
     'overflow-wrap': style.has('overflow-wrap') ? style.get('overflow-wrap') : 'normal',
     // The old name of `overflow-wrap: anywhere`, known by more clients
     'word-break': style.has('word-break') ? style.get('word-break') : style.get('overflow-wrap') === 'anywhere' ? 'break-word' : 'normal',
@@ -32,7 +35,7 @@ const round = (value: number) => Math.round(value * 100) / 100;
 
 const DEFAULTS: Css = {
   'line-height': 'normal', 'font-style': 'normal', 'text-align': 'left', 'letter-spacing': 'normal', 'text-transform': 'none', 'text-decoration': 'none',
-  'overflow-wrap': 'normal', 'word-break': 'normal',
+  'text-shadow': 'none', 'white-space': 'normal', 'overflow-wrap': 'normal', 'word-break': 'normal',
 };
 
 /** Without the values that are already the default */
@@ -93,6 +96,10 @@ export function inlineHtml(nodes: WebNode[], around: Style, context: Context, pr
       Object.assign(own, paint(style, context.behind));
       const spaces = padding(style);
       if (spaces.some(Boolean)) own.padding = writeSides(spaces);
+      // On the web too, a plain inline element only has margins on its sides
+      const margins = (['top', 'right', 'bottom', 'left'] as const).map((side, i) =>
+        style.get(`margin-${side}`) === 'auto' || (i % 2 === 0 && style.get('display') === 'inline') ? 0 : Math.round(style.px(`margin-${side}`, context.width)));
+      if (margins.some(Boolean)) own.margin = writeSides(margins);
       if (style.get('display') !== 'inline') own.display = style.get('display').replace(/inline-.*/, 'inline-block');
 
       const inner = inlineHtml(node.children, style, context, pre);

@@ -35,7 +35,7 @@ button, img { display: inline-block }
 /** Properties that children receive from their parent */
 export const INHERITED = new Set([
   'color', 'color-scheme', 'direction', 'font-family', 'font-size', 'font-style', 'font-weight', 'letter-spacing', 'line-height',
-  'list-style-type', 'overflow-wrap', 'text-align', 'text-transform', 'white-space', 'word-break',
+  'list-style-type', 'overflow-wrap', 'text-align', 'text-shadow', 'text-transform', 'white-space', 'word-break',
 ]);
 
 const SIDES = ['top', 'right', 'bottom', 'left'];
@@ -53,7 +53,7 @@ export const SUPPORTED = new Set([
 ]);
 
 /** Copied as they are: clients that don't know them ignore them, and the layout stays right */
-export const COPIED = new Set(['border-radius', 'box-shadow', 'text-shadow', 'opacity', 'overflow']);
+export const COPIED = new Set(['border-radius', 'box-shadow', 'opacity', 'overflow']);
 
 /** Ignored without a word: they have no visible effect on a mail, or only repeat another property */
-export const SILENT = /^(-webkit-|-moz-|-ms-|mso-|font-display|font-synthesis|font-feature-settings|font-kerning|text-rendering|text-wrap|text-size-adjust|appearance|cursor|tab-size|hyphens|align-content|isolation|user-select|pointer-events|max-height|list-style-position|list-style-image|border-collapse|border-spacing|table-layout|unicode-bidi|font-stretch|font-variant|font-optical-sizing|accent-color|scroll-|print-|line-break)/;
+export const SILENT = /^(-webkit-|-moz-|-ms-|mso-|font-display|font-synthesis|font-feature-settings|font-kerning|text-rendering|text-wrap|text-size-adjust|appearance|cursor|tab-size|hyphens|align-content|isolation|user-select|pointer-events|list-style-position|border-collapse|border-spacing|table-layout|unicode-bidi|font-stretch|font-variant|font-optical-sizing|accent-color|scroll-|print-|line-break)/;
