@@ -1,0 +1,29 @@
+---
+/** A page and its mail, side by side */
+import {TEXTS, type Language} from '../texts.ts';
+
+const {id, language} = Astro.props as {id: string; language: Language};
+const texts = TEXTS[language];
+const sides = (['page', 'mail'] as const).map((side) => ({title: texts[side], url: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/demos/files/${id}-${side}.html`}));
+---
+
+<div class="frames">
+  {sides.map(({title, url}) => (
+    <figure>
+      <figcaption>{title} <a href={url}>{texts.open}</a></figcaption>
+      <div class="window"><iframe src={url} title={title} tabindex="-1" loading="lazy"></iframe></div>
+    </figure>
+  ))}
+</div>
+
+<script src="../frames.ts"></script>
+
+<style>
+  .frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem }
+  figure { margin: 0 }
+  figcaption { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 600 }
+  figcaption a { color: var(--pastel-accent); font-weight: 400 }
+  .window { margin: 0 auto; overflow: hidden; background: #fff; border: 1px solid var(--pastel-border); border-radius: var(--pastel-radius-field) }
+  iframe { display: block; max-width: none; border: 0; transform-origin: 0 0; pointer-events: none }
+  @media (max-width: 40rem) { .frames { grid-template-columns: minmax(0, 1fr) } }
+</style>

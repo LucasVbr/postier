@@ -1,0 +1,15 @@
+{
+  "name": "postier-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "@fontsource-variable/instrument-sans": "^5.2.8",
+    "@lucasvbr/pastel-tokens": "^0.2.0",
+    "astro": "^7.5.8",
+    "mermaid": "^13.0.0"
+  }
+}

@@ -80,7 +80,8 @@ It is also a website, with a demo for each CSS framework: **[projects.lucasvbr.d
 | `bun run typecheck` | Check types |
 | `bun run compare` | Compare the position of every word with the browser. Needs `bunx playwright install chromium` |
 | `bun run docs` | Update the examples of the documentation |
-| `bun run site` | Build the website in `site/dist`. `bun run site:serve` shows it |
+| `bun run site:dev` | Work on the website, made with [Starlight](https://starlight.astro.build) |
+| `bun run site` | Build it in `site/dist`. `bun run site:serve` shows the result |
 | `bun run build` | Build the package for Node |
 
 ## License

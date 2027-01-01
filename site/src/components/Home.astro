@@ -1,0 +1,42 @@
+---
+import {LinkButton} from '@astrojs/starlight/components';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import {TEXTS, type Language} from '../texts.ts';
+import Frames from './Frames.astro';
+import Screens from './Screens.astro';
+
+const language = Astro.props.language as Language;
+const texts = TEXTS[language];
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${language === 'en' ? '' : `${language}/`}`;
+---
+
+<StarlightPage frontmatter={{title: texts.home.title, description: texts.home.description, tableOfContents: false, hero: {title: texts.headline, tagline: texts.lead}, pagefind: false}}>
+  <div class="home not-content">
+    <p class="actions">
+      <LinkButton href={`${root}guide/`}>{texts.start}</LinkButton>
+      <LinkButton href={`${root}demos/`} variant="secondary">{texts.seeDemos}</LinkButton>
+    </p>
+    <Screens language={language} />
+    <Frames id="pastel" language={language} />
+    <div class="points">
+      {texts.points.map(([title, text, link, more]) => (
+        <div><h2>{title}</h2><p>{text}</p><p><a href={root + link}>{more}</a></p></div>
+      ))}
+    </div>
+  </div>
+</StarlightPage>
+
+<style is:global>
+  :root:has(.home) { --sl-content-width: 73rem }
+  :root:has(.home) .hero { display: block; padding-block: 2rem 0 }
+  :root:has(.home) .hero :is(.stack, .copy) { align-items: start; gap: 1rem; text-align: start }
+  :root:has(.home) .hero h1 { max-width: none; font-size: clamp(2.2rem, 6vw, 3.5rem); font-weight: 650 }
+  :root:has(.home) .tagline { max-width: 46rem; font-size: 1.15rem; line-height: 1.65; color: var(--pastel-ink-muted) }
+</style>
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 2.5rem }
+  .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem; margin-top: 3.5rem }
+  .points h2 { margin-bottom: 0.5rem; font-size: 1.15rem; font-weight: 650 }
+  .points p { margin-bottom: 0.75rem }
+  .points a { color: var(--pastel-accent) }
+</style>

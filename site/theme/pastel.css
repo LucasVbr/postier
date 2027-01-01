@@ -1,0 +1,84 @@
+/* Starlight takes every color, size and font from variables: most of the theme is here. */
+:root, :root[data-theme='light'] {
+  --sl-font: 'Instrument Sans Variable';
+  --sl-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sl-line-height: 1.65;
+  --sl-line-height-headings: 1.25;
+  --sl-content-width: 46rem;
+  --sl-text-h1: clamp(1.9rem, 4vw, 2.5rem);
+  --sl-text-h2: 1.6rem;
+  --sl-text-h3: 1.2rem;
+  --sl-text-h4: 1.05rem;
+  --sl-text-code: 0.9rem;
+  --sl-text-code-sm: 0.875em;
+
+  --sl-color-white: var(--pastel-ink);
+  --sl-color-black: var(--pastel-background);
+  --sl-color-gray-1: var(--pastel-ink);
+  --sl-color-gray-2: var(--pastel-ink);
+  --sl-color-gray-3: var(--pastel-ink-muted);
+  --sl-color-gray-4: var(--pastel-border-strong);
+  --sl-color-gray-5: var(--pastel-border);
+  --sl-color-gray-6: var(--pastel-accent-soft);
+  --sl-color-gray-7: var(--pastel-background);
+  --sl-color-accent: var(--pastel-accent);
+  --sl-color-accent-low: var(--pastel-accent-soft);
+  --sl-color-accent-high: var(--pastel-accent);
+
+  --sl-color-text: var(--pastel-ink);
+  --sl-color-text-accent: var(--pastel-accent);
+  --sl-color-text-invert: var(--pastel-on-accent);
+  --sl-color-bg: var(--pastel-background);
+  --sl-color-bg-nav: var(--pastel-background);
+  --sl-color-bg-sidebar: var(--pastel-background);
+  --sl-color-bg-inline-code: var(--pastel-accent-soft);
+  --sl-color-bg-accent: var(--pastel-accent);
+  --sl-color-hairline: transparent;
+  --sl-color-hairline-light: var(--pastel-border);
+  --sl-color-hairline-shade: var(--pastel-border);
+  --sl-shadow-sm: none;
+}
+
+/* Titles */
+h1, .sl-markdown-content h2 { letter-spacing: -0.015em; text-wrap: balance }
+.content-panel h1 { font-weight: 650 }
+.content-panel + .content-panel { padding-top: 0 }
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) { font-weight: 650 }
+.sl-markdown-content .sl-heading-wrapper.level-h2:not(:first-child) { margin-top: 3.5rem }
+.sl-markdown-content .sl-heading-wrapper.level-h3 { margin-top: 2.25rem }
+
+/* Top of the page */
+.site-title { gap: 0.6rem !important; color: var(--pastel-ink) !important; font-size: 1.15rem !important; font-weight: 650 !important }
+.site-title img { height: 1.75rem !important }
+
+/* Round shapes */
+.sl-markdown-content code:not(:where(pre *, .not-content *)) { border-radius: 5px }
+site-search > button { border-color: var(--pastel-border-strong) !important; border-radius: var(--pastel-radius-pill) !important; background: none !important; color: var(--pastel-ink-muted) !important }
+site-search > button:hover { color: var(--pastel-ink) !important }
+site-search kbd { background: none !important }
+site-search dialog { border-radius: var(--pastel-radius-card) !important; border-color: var(--pastel-border) !important; background: var(--pastel-surface) !important }
+.sl-link-button { border-radius: var(--pastel-radius-pill) !important; font-weight: 600 }
+.sl-link-button.secondary { border-color: var(--pastel-border-strong) !important }
+.sidebar-content a { border-radius: var(--pastel-radius-field) !important }
+.sidebar-content a[aria-current='page'] { background: var(--pastel-accent-soft) !important; color: var(--pastel-ink) !important }
+.starlight-aside { border-radius: var(--pastel-radius-card); border: 1px solid var(--sl-color-asides-border); border-inline-start-width: 4px }
+.pagination-links a { border-radius: var(--pastel-radius-card) !important; box-shadow: none !important }
+
+starlight-menu-button button { background: none !important; border: 1px solid var(--pastel-border-strong) !important; box-shadow: none !important; color: var(--pastel-ink) !important }
+
+/* On this page */
+.right-sidebar { border: 0 !important }
+.right-sidebar-panel h2 { font-size: 0.9rem !important; font-weight: 650 }
+.right-sidebar-panel a { color: var(--pastel-ink-muted); font-size: 0.9rem }
+.right-sidebar-panel a[aria-current='true'] { color: var(--pastel-ink) !important; font-weight: 600 }
+
+/* Tables */
+.sl-markdown-content table:not(:where(.not-content *)) { font-size: 0.925rem }
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) { padding: 0.5rem 0.75rem }
+.sl-markdown-content thead th:not(:where(.not-content *)) { border-bottom-color: var(--pastel-border-strong); color: var(--pastel-ink); font-weight: 650 }
+
+/* Diagrams */
+.mermaid { padding: 1.5rem; overflow-x: auto; border: 1px solid var(--pastel-border); border-radius: var(--pastel-radius-field); text-align: center; line-height: 1.5 }
+.mermaid .mermaid { padding: 0; border: 0 }
+.mermaid:not([data-drawn]) { color: transparent }
+.sl-markdown-content .mermaid > svg { margin-inline: auto }
