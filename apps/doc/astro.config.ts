@@ -9,7 +9,7 @@ export default defineConfig({
   redirects: {'/fr/traduction/': '/postier/fr/translation/'},
   integrations: [
     starlight({
-      title: 'postier',
+      title: 'Postier',
       logo: {light: '../../docs/icon-light.svg', dark: '../../docs/icon-dark.svg', alt: ''},
       favicon: '/favicon.svg',
       social: [

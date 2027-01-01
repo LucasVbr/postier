@@ -13,7 +13,7 @@ type Texts = {
 
 export const TEXTS: Record<Language, Texts> = {
   en: {
-    home: {title: 'postier: write emails like web pages', description: 'Postier translates flexbox, grid and modern CSS into the tables that every email client understands.'},
+    home: {title: 'Write emails like web pages', description: 'Postier translates flexbox, grid and modern CSS into the tables that every email client understands.'},
     demos: {menu: 'Demos', title: 'Demos: one email, eleven design systems', description: 'The same email written with Bootstrap, Tailwind, Pico and others, next to its translation.'},
     headline: 'Write emails like web pages',
     lead: 'Use flexbox, grid, variables, or your favorite CSS framework. Postier turns your page into the tables that every email client understands, even old Outlook.',
@@ -23,16 +23,16 @@ export const TEXTS: Record<Language, Texts> = {
       ['Your CSS framework', 'Bootstrap, Tailwind, Pico, Bulma: the same order email, written with eleven of them.', 'demos/', 'Compare them'],
       ['No silent loss', 'What an email can’t show is an error or a warning, with its file and its line.', 'guide/', 'Read the guide'],
     ],
-    demosIntro: 'The same email, written with eleven design systems. On the left, the web page. On the right, the email that postier makes from it: only tables, with the style on each element.',
+    demosIntro: 'The same email, written with eleven design systems. On the left, the web page. On the right, the email that Postier makes from it: only tables, with the style on each element.',
     choice: 'Design systems', screen: 'Screen', computer: 'Computer', phone: 'Phone',
     page: 'Web page', mail: 'Email', open: 'Open', source: 'Source of the page',
     size: (kilobytes) => `The email weighs ${kilobytes} KB.`,
     warnings: (count) => `${count} ${count === 1 ? 'detail' : 'details'} lost in the email`,
-    warningsIntro: 'This is what postier says while translating. The layout stays right.',
+    warningsIntro: 'This is what Postier says while translating. The layout stays right.',
     noWarning: 'Nothing is lost in the email.',
   },
   fr: {
-    home: {title: 'postier : écrire des mails comme des pages web', description: 'Postier traduit flexbox, grid et le CSS moderne en tableaux que toutes les messageries comprennent.'},
+    home: {title: 'Écrire des mails comme des pages web', description: 'Postier traduit flexbox, grid et le CSS moderne en tableaux que toutes les messageries comprennent.'},
     demos: {menu: 'Démos', title: 'Démos : un mail, onze design systems', description: 'Le même mail écrit avec Bootstrap, Tailwind, Pico et d’autres, à côté de sa traduction.'},
     headline: 'Écris tes mails comme des pages web',
     lead: 'Utilise flexbox, grid, des variables ou ton framework CSS préféré. Postier transforme ta page en tableaux que toutes les messageries comprennent, même l’ancien Outlook.',
@@ -42,12 +42,12 @@ export const TEXTS: Record<Language, Texts> = {
       ['Ton framework CSS', 'Bootstrap, Tailwind, Pico, Bulma : le même mail de commande, écrit avec onze d’entre eux.', 'demos/', 'Les comparer'],
       ['Rien ne se perd en silence', 'Ce qu’un mail ne peut pas montrer est une erreur ou un avertissement, avec son fichier et sa ligne.', 'guide/', 'Lire le guide'],
     ],
-    demosIntro: 'Le même mail, écrit avec onze design systems. À gauche, la page web. À droite, le mail que postier en fait : seulement des tableaux, avec le style sur chaque élément.',
+    demosIntro: 'Le même mail, écrit avec onze design systems. À gauche, la page web. À droite, le mail que Postier en fait : seulement des tableaux, avec le style sur chaque élément.',
     choice: 'Design systems', screen: 'Écran', computer: 'Ordinateur', phone: 'Téléphone',
     page: 'Page web', mail: 'Mail', open: 'Ouvrir', source: 'Le code de la page',
     size: (kilobytes) => `Le mail pèse ${kilobytes.replace('.', ',')} Ko.`,
     warnings: (count) => `${count} ${count === 1 ? 'détail perdu' : 'détails perdus'} dans le mail`,
-    warningsIntro: 'C’est ce que postier dit pendant la traduction. La mise en page reste juste.',
+    warningsIntro: 'C’est ce que Postier dit pendant la traduction. La mise en page reste juste.',
     noWarning: 'Rien n’est perdu dans le mail.',
   },
 };

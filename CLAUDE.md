@@ -1,4 +1,4 @@
-# postier
+# Postier
 
 Translates modern HTML and CSS into email-safe tables. The package `@lucasvbr/postier` is in `packages/postier/`, the website in `apps/doc/`, and paths below start in `packages/postier/` unless they say otherwise. Read `docs/en/translation.md` first: it explains every step and rule.
 

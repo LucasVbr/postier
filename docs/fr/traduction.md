@@ -1,8 +1,8 @@
-# Comment postier traduit une page en mail
+# Comment Postier traduit une page en mail
 
 [English](../en/translation.md) · **Français**
 
-Ce document explique **tout ce que fait postier** entre ta page et le mail : pourquoi, dans quel ordre, et avec quelles règles. Chaque exemple est produit par postier lui-même, et un test vérifie qu'ils sont à jour.
+Ce document explique **tout ce que fait Postier** entre ta page et le mail : pourquoi, dans quel ordre, et avec quelles règles. Chaque exemple est produit par Postier lui-même, et un test vérifie qu'ils sont à jour.
 
 Tu veux seulement écrire un mail ? Commence par [le guide](guide.md).
 
@@ -31,7 +31,7 @@ Un mail est du HTML, mais chaque messagerie l'affiche à sa façon :
 
 Le détail par messagerie est dans [le guide](guide.md#9-ce-que-chaque-messagerie-affiche).
 
-Le plus petit point commun, ce sont **les tableaux, avec le style écrit sur chaque élément**. C'est donc ce que postier produit.
+Le plus petit point commun, ce sont **les tableaux, avec le style écrit sur chaque élément**. C'est donc ce que Postier produit.
 
 La grande différence avec le web : un navigateur **calcule** la mise en page au moment d'afficher. Ici, on ne peut pas compter sur la messagerie pour le faire. Postier fait donc ce travail à l'avance, pour une largeur connue : **600 pixels**. C'est ce qui rend la traduction possible.
 
@@ -51,7 +51,7 @@ Le **modèle web** décrit ce que l'auteur voulait : « une ligne, avec 24 px en
 
 Si tu as fait de la métamodélisation, voici les mots qui correspondent :
 
-| Terme | Dans postier |
+| Terme | Dans Postier |
 |---|---|
 | Métamodèle source | Les types `WebBox` et `WebText`, dans `src/web.ts` |
 | Métamodèle cible | Le type `Block`, dans `src/mail.ts` |
@@ -206,13 +206,13 @@ Devient :
 
 ### Le reste du calcul
 
-- **Variables** : chaque `var(--x)` est remplacé par sa valeur, ou par sa valeur de secours. Les enfants reçoivent le résultat, et `@property` est respecté. Avec une variable inconnue, la propriété reprend sa valeur de départ, comme dans un navigateur, et postier te prévient.
+- **Variables** : chaque `var(--x)` est remplacé par sa valeur, ou par sa valeur de secours. Les enfants reçoivent le résultat, et `@property` est respecté. Avec une variable inconnue, la propriété reprend sa valeur de départ, comme dans un navigateur, et Postier te prévient.
 - **Raccourcis** : `padding: 8px 12px` devient quatre propriétés, `flex: 1` en devient trois. Les règles n'ont ainsi qu'une seule forme à lire.
 - **Héritage** : `color` ou `font-size` passent aux enfants, pas `padding` ni `background`.
 - **Unités** : `em`, `rem`, `%`, `pt`, `calc()`, `min()`, `max()` et `clamp()` deviennent des pixels.
 - **`light-dark(clair, sombre)`** : on garde la bonne couleur selon `color-scheme`. Le mail reçoit ainsi un mode sombre sans écrire de media query.
 - **CSS imbriqué** : `.card { h2 { … } }` est mis à plat.
-- **`@supports`** : postier répond comme un navigateur moderne.
+- **`@supports`** : Postier répond comme un navigateur moderne.
 - **Vieux navigateurs** : `:-moz-…`, `display: -ms-flexbox` et les autres sont sautés sans rien dire, comme le font les navigateurs modernes.
 - **`vw`** dans une taille de police est calculé pour chaque écran : 1024 px de large pour un ordinateur.
 
@@ -539,11 +539,11 @@ Devient :
 
 Sous 516 px, même deux éléments ne tiennent plus : ils passent tous les uns sous les autres.
 
-Pour trouver cette largeur, postier recoupe les lignes pour des écrans de plus en plus étroits, jusqu'à ce que le résultat change. Des colonnes en `%` rétrécissent avec la rangée, donc elles ne s'empilent jamais seules : il faut une media query, comme `col-md-6` dans Bootstrap.
+Pour trouver cette largeur, Postier recoupe les lignes pour des écrans de plus en plus étroits, jusqu'à ce que le résultat change. Des colonnes en `%` rétrécissent avec la rangée, donc elles ne s'empilent jamais seules : il faut une media query, comme `col-md-6` dans Bootstrap.
 
 ### Les marges négatives d'une rangée
 
-La plupart des frameworks font leurs colonnes ainsi : chacune a 12 px de chaque côté, et la rangée a des marges de −12 px pour cacher l'espace aux deux bouts. Un mail ne peut pas sortir de son parent, donc postier **retire cet espace à la première et à la dernière colonne** :
+La plupart des frameworks font leurs colonnes ainsi : chacune a 12 px de chaque côté, et la rangée a des marges de −12 px pour cacher l'espace aux deux bouts. Un mail ne peut pas sortir de son parent, donc Postier **retire cet espace à la première et à la dernière colonne** :
 
 ```html
 <style>
@@ -852,7 +852,7 @@ Devient :
 - `!important` est obligatoire : le style écrit sur l'élément gagnerait toujours sans lui.
 - Deux éléments qui changent de la même façon partagent la même classe. Le `<style>` reste court, et Gmail n'en accepte que 16 Ko.
 
-Une page écrite « mobile d'abord », avec `min-width`, donne le même résultat : postier part toujours du grand écran.
+Une page écrite « mobile d'abord », avec `min-width`, donne le même résultat : Postier part toujours du grand écran.
 
 ### Ce qui peut changer d'un écran à l'autre
 
@@ -1042,7 +1042,7 @@ Celles qui n'ont presque pas d'effet visible dans un mail, comme `cursor`, `user
 - **`%` et colonnes sans empilement sur mobile** : les valeurs sont calculées pour 600 px, puis rétrécies par la messagerie. C'est proche du web, mais pas identique.
 - **Gmail avec un compte non Google** (application mobile) : il enlève les `<style>`, donc les colonnes ne s'empilent pas. Le mail reste lisible, en plus petit.
 - **Mode sombre** : ignoré par Gmail et Yahoo.
-- **Gmail coupe les mails de plus de 102 Ko** : postier te prévient.
+- **Gmail coupe les mails de plus de 102 Ko** : Postier te prévient.
 - **Afficher sur mobile un élément caché sur grand écran** n'est pas possible.
 - **Langues de droite à gauche** (arabe, hébreu) : pas encore possibles.
 
@@ -1066,7 +1066,7 @@ Celles qui n'ont presque pas d'effet visible dans un mail, comme `cursor`, `user
 | `css-tree` | Lit le CSS |
 | `css-select` | Dit si un élément correspond à un sélecteur |
 
-Tout le reste (cascade, unités, couleurs, mise en page) est écrit dans postier.
+Tout le reste (cascade, unités, couleurs, mise en page) est écrit dans Postier.
 
 ## 13. Ajouter une règle
 
@@ -1107,7 +1107,7 @@ Tout le reste vient seul : la cascade, les variables, et même le changement sur
 ```mermaid
 flowchart LR
   P["test/pages/*.html<br>test/frameworks/*.html"] --> C1["Chromium"]
-  P --> T(["postier"]) --> C2["Chromium"]
+  P --> T(["Postier"]) --> C2["Chromium"]
   C1 --> W1["position de<br>chaque mot"]
   C2 --> W2["position de<br>chaque mot"]
   W1 & W2 --> Q{"Pareil ?"}
