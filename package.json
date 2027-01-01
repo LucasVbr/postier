@@ -62,5 +62,7 @@
     "type": "git",
     "url": "git+https://github.com/LucasVbr/postier.git"
   },
+  "homepage": "https://projects.lucasvbr.dev/postier/",
+  "bugs": "https://github.com/LucasVbr/postier/issues",
   "author": "Lucàs Vabre"
 }
