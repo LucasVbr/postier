@@ -25,6 +25,16 @@ test('reads the stylesheets next to the page, in order', async () => {
   expect(await translateFile(page('3.html'))).toContain('color:blue">a');
 });
 
+test('follows @import, next to the file or in npm packages', async () => {
+  await mkdir(page('node_modules/theme/dist'), {recursive: true});
+  await writeFile(page('node_modules/theme/package.json'), '{"name": "theme", "exports": {".": "./dist/theme.css"}}');
+  await writeFile(page('node_modules/theme/dist/theme.css'), ':root { --color: teal }');
+  await writeFile(page('css/main.css'), '@import "theme";\n@import "./b.css" layer(base);\n@import "loop.css";\np { color: var(--color) }');
+  await writeFile(page('css/loop.css'), '@import "main.css";');
+  await writeFile(page('import.html'), '<link rel="stylesheet" href="css/main.css"><p>a');
+  expect(await translateFile(page('import.html'))).toContain('color:teal">a');
+});
+
 test('problems name the right file and line', async () => {
   await writeFile(page('bad.html'), '<link rel="stylesheet"\n  href="css/a.css">\n<p class="bad">a</p>\n<svg></svg>');
   const error = await translateFile(page('bad.html')).catch((error) => error.message);

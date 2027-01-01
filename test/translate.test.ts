@@ -79,6 +79,21 @@ describe('cascade', () => {
     expect(color('<style>:root { --a: var(--b, blue) } p { color: var(--a) }</style><p>a')).toBe('blue');
     expect(color('<style>div { --a: red } p { color: var(--a) }</style><div><p>a</p></div>')).toBe('red');
   });
+  test('layers', () => {
+    expect(color('<style>@layer a { #x { color: red } } @layer b { p { color: blue } }</style><p id="x">a')).toBe('blue');
+    expect(color('<style>@layer b, a; @layer a { p { color: red } } @layer b { p { color: blue } }</style><p>a')).toBe('red');
+    expect(color('<style>p { color: green } @layer a { #x { color: red } }</style><p id="x">a')).toBe('green');
+    expect(color('<style>@layer a { p { color: red !important } } p { color: blue !important }</style><p>a')).toBe('red');
+    expect(color('<style>@layer a { @layer in { p { color: red } } p { color: blue } }</style><p>a')).toBe('blue');
+  });
+  test('light-dark() follows color-scheme', () => {
+    expect(color('<style>:root { color-scheme: light dark; --c: light-dark(red, blue) } p { color: var(--c) }</style><p>a')).toBe('red');
+    expect(color('<style>:root { color-scheme: dark } p { color: light-dark(red, blue) }</style><p>a')).toBe('blue');
+  });
+  test('conditions that no mail can meet', () => {
+    expect(color('<style>p { color: red } @media (forced-colors: active) { p { color: blue } }</style><p>a')).toBe('red');
+    expect(color('<style>p { color: red } @supports (display: grid) { p { color: blue } } @supports not (display: grid) { p { color: green } }</style><p>a')).toBe('blue');
+  });
   test('nested rules', () => {
     expect(color('<style>div { p { color: red } &.x p { color: blue } }</style><div class="x"><p>a</p></div>')).toBe('blue');
     expect(color('<style>div { color: red; /* { */ > p, h1 { color: blue } }</style><div><p>a</p></div>')).toBe('blue');
@@ -107,6 +122,9 @@ describe('other screens', () => {
     expect(css).toContain('font-size:20px!important');
     expect(css).toContain('@media (prefers-color-scheme: dark) { .p1{color:white!important} }');
   });
+  test('light-dark() gives a dark mode', () => {
+    expect(media('<style>:root { color-scheme: light dark } p { color: light-dark(#000, #fff) }</style><p>a')).toContain('dark) { .p1{color:#ffffff!important} }');
+  });
   test('a page without media query has no useless style', () => expect(media('<p>a</p>')).toBe(''));
 });
 
@@ -115,6 +133,10 @@ describe('content', () => {
     const html = content('<a href="https://a.fr" style="display:inline-block;padding:10px 20px;background:#000;color:#fff">Go</a>');
     expect(html).toContain('bgcolor="#000000"');
     expect(html).toContain('mso-padding-alt:10px 20px');
+  });
+  test('the height of a button becomes padding', () => {
+    const html = content('<a href="https://a.fr" style="display:inline-flex;align-items:center;box-sizing:border-box;min-height:40px;padding:0 16px;line-height:20px;background:#000">Go</a>');
+    expect(html).toContain('padding:10px 16px');
   });
   test('a link around blocks is repeated on each text', () => {
     const html = content('<a href="https://a.fr" style="display:block"><h2>a</h2><p>b</p></a>');
@@ -151,7 +173,8 @@ describe('problems', () => {
 
   test('unused rules are not a problem', () => expect(errors('<style>.unused { position: fixed }</style><p>a')).toEqual([]));
   test('lost details are warnings', () => {
-    expect(warnings('<style>p { transition: all 1s } a:hover { color: red }</style><p>a').join()).toContain('"a:hover" is ignored');
+    expect(warnings('<style>p { transition: all 1s } a:hover { color: red }</style><p><a href="https://a.fr">a</a>').join()).toContain('"a:hover" is ignored');
+    expect(warnings('<style>a:hover { color: red }</style><p>no link')).toEqual([]);
     expect(warnings('<img src="a.png" width="10" alt="">').join()).toContain('full address');
     expect(warnings(`<p>${'long '.repeat(25_000)}</p>`).join()).toContain('102 KB');
   });

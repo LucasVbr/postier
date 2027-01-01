@@ -1,4 +1,4 @@
-import {is} from 'css-select';
+import {compile} from 'css-select';
 import * as csstree from 'css-tree';
 import type {CssNode, Rule as RuleNode, Selector, SelectorList} from 'css-tree';
 import type {Element} from 'domhandler';
@@ -16,6 +16,10 @@ export type Rule = {
   specificity: number;
   /** One entry per surrounding @media: all must pass, each through any of its tests */
   media: MediaTest[][];
+  /** Position of its @layer, one number per level. Empty outside of any layer. */
+  layer: number[];
+  /** Why it can't be applied, when it depends on the reader */
+  ignored?: {message: string; at: At};
   declarations: Declaration[];
 };
 
@@ -31,8 +35,55 @@ export const applies = (rule: Rule, screen: Screen) =>
     ),
   );
 
+/** Reads a stylesheet from its address, relative to the file that asks for it */
+export type Load = (href: string, from: string) => {source: string; css: string};
+
+/** What the stylesheets of a page share */
+export class SheetReader {
+  private readonly layers = new Map<string, number>();
+  private anonymous = 0;
+
+  constructor(
+    readonly problems: Problems,
+    readonly load?: Load,
+  ) {}
+
+  /** Layers are ordered by their first appearance. `parent.child` is a layer inside another one. */
+  layer(name: string, parent: string): string {
+    const full = [parent, name || `(${this.anonymous++})`].filter(Boolean).join('.');
+    const parts = full.split('.');
+    parts.forEach((_, i) => {
+      const path = parts.slice(0, i + 1).join('.');
+      if (!this.layers.has(path)) this.layers.set(path, this.layers.size);
+    });
+    return full;
+  }
+
+  position(layer: string): number[] {
+    return layer ? layer.split('.').map((_, i, parts) => this.layers.get(parts.slice(0, i + 1).join('.'))!) : [];
+  }
+}
+
+/** Later layers win, and rules outside of any layer win over all of them */
+export function compareLayers(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const [x, y] = [a[i] ?? Infinity, b[i] ?? Infinity];
+    if (x !== y) return x < y ? -1 : 1;
+  }
+  return 0;
+}
+
 /** Pseudo-classes that depend on the reader: nothing in a sent mail can follow them */
-const DYNAMIC = /:(hover|focus|focus-visible|focus-within|active|visited|target|checked|disabled|enabled)\b/;
+const DYNAMIC = /:(hover|focus-visible|focus-within|focus|active|visited|target|checked|disabled|enabled|indeterminate|popover-open|modal|open|fullscreen|placeholder-shown|autofill|(?:user-)?(?:in)?valid|read-only|read-write|required|optional|in-range|out-of-range|default|playing|paused)\b/;
+const PSEUDO_ELEMENT = /::?(before|after|first-letter|first-line)\b|::[a-z-]+(\([^)]*\))?/;
+
+/** The same selector, without what depends on the reader */
+const atRest = (selector: string) =>
+  selector
+    .replace(/:not\((?:[^()]|\([^()]*\))*\)/g, (not) => (DYNAMIC.test(not) ? '' : not))
+    .replace(new RegExp(DYNAMIC, 'g'), '')
+    .replace(new RegExp(PSEUDO_ELEMENT, 'g'), '')
+    .replace(/([>+~\s])$/, '$1*');
 
 function specificity(selector: CssNode): number {
   let total = 0;
@@ -67,6 +118,9 @@ function readMedia(query: string): MediaTest[] | undefined {
 
       if (/^(only\s+)?(screen|all)$/.test(text)) continue;
       if (/^(only\s+)?print$/.test(text)) test.never = true;
+      // Settings of the reader that no mail can follow
+      else if (/^\(\s*(forced-colors\s*:\s*active|prefers-reduced-motion(\s*:\s*reduce)?|prefers-contrast\s*:.*|(any-)?hover\s*:\s*hover|(any-)?pointer\s*:.*)\s*\)$/.test(text)) test.never = true;
+      else if (/^\(\s*(prefers-reduced-motion\s*:\s*no-preference|forced-colors\s*:\s*none)\s*\)$/.test(text)) continue;
       else if (scheme) test.dark = scheme[1] === 'dark';
       else if (size || range) {
         const pixels = toPixels((size ?? range)![2]!, units);
@@ -134,7 +188,8 @@ function markNestedRules(css: string): string {
 }
 
 /** Reads a stylesheet. `at` is where it starts, for the line numbers. */
-export function readSheet(css: string, at: At, problems: Problems): Sheet {
+export function readSheet(css: string, at: At, reader: SheetReader, outside: {media?: MediaTest[][]; layer?: string; from?: string[]} = {}): Sheet {
+  const {problems} = reader;
   const sheet: Sheet = {rules: [], fonts: []};
   const where = (node: CssNode): At => ({source: at.source, line: node.loc?.start.line ?? at.line});
 
@@ -146,7 +201,7 @@ export function readSheet(css: string, at: At, problems: Problems): Sheet {
       problems.add('error', `invalid CSS: ${error.message}`, {source: at.source, line: error.line ?? at.line}),
   });
 
-  function addRule(node: RuleNode, media: MediaTest[][], parent: string) {
+  function addRule(node: RuleNode, media: MediaTest[][], parent: string, layer: string) {
     if (node.prelude.type !== 'SelectorList') return;
 
     // Nested rules become flat ones: `.card { a { } }` is `:is(.card) a { }`
@@ -160,34 +215,32 @@ export function readSheet(css: string, at: At, problems: Problems): Sheet {
 
     if (declarations.length > 0) {
       for (const text of texts) {
-        if (DYNAMIC.test(text)) {
-          problems.add('warning', `"${text}" is ignored: a mail does not react to the reader`, where(node));
-          continue;
-        }
-        if (/::|:(before|after)\b/.test(text)) {
-          problems.add('warning', `"${text}" is ignored: put the content in the HTML instead`, where(node));
-          continue;
-        }
+        const message = PSEUDO_ELEMENT.test(text)
+          ? `"${text}" is ignored: put the content in the HTML instead`
+          : DYNAMIC.test(text.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '')) ? `"${text}" is ignored: a mail does not react to the reader` : undefined;
         try {
-          const ast = csstree.parse(text, {context: 'selector'}) as Selector;
-          const clean = text.replaceAll(':root', 'html');
+          const clean = atRest(text).replaceAll(':root', 'html').trim() || '*';
+          const ast = csstree.parse(clean, {context: 'selector'}) as Selector;
           sheet.rules.push({
-            matches: (element) => is(element, clean),
+            matches: compile<Element, Element>(clean),
             specificity: specificity(ast),
             media,
+            layer: reader.position(layer),
             declarations,
+            ignored: message ? {message, at: where(node)} : undefined,
           });
         } catch {
-          problems.add('error', `"${text}" is not a selector postier can read`, where(node));
+          // What remains without the reader is not always a selector, such as `:is(:hover)`
+          if (!message) problems.add('error', `"${text}" is not a selector postier can read`, where(node));
         }
       }
     }
-    addAll(children.filter((child) => child.type !== 'Declaration'), media, texts.join(', '));
+    addAll(children.filter((child) => child.type !== 'Declaration'), media, texts.join(', '), layer);
   }
 
-  function addAll(nodes: CssNode[], media: MediaTest[][], parent = '') {
+  function addAll(nodes: CssNode[], media: MediaTest[][], parent: string, layer: string) {
     for (const node of nodes) {
-      if (node.type === 'Rule') addRule(node, media, parent);
+      if (node.type === 'Rule') addRule(node, media, parent, layer);
       else if (node.type === 'Atrule') {
         const query = node.prelude ? csstree.generate(node.prelude) : '';
         if (node.name === 'media') {
@@ -198,17 +251,48 @@ export function readSheet(css: string, at: At, problems: Problems): Sheet {
             const rule = csstree.parse(`${parent} {}`, {positions: true, line: where(node).line}) as csstree.StyleSheet;
             const shell = rule.children.first as RuleNode;
             shell.block.children.fromArray(nested);
-            addRule(shell, [...media, tests], '');
-          } else addAll(node.block?.children.toArray() ?? [], [...media, tests]);
-        } else if (node.name === 'font-face') sheet.fonts.push(csstree.generate(node));
-        else if (node.name === 'keyframes' || node.name === 'charset') {
-          if (node.name === 'keyframes') problems.add('warning', '"@keyframes" is ignored: animations do not work in most mails', where(node));
-        } else problems.add('error', `"@${node.name}" is not supported`, where(node));
+            addRule(shell, [...media, tests], '', layer);
+          } else addAll(node.block?.children.toArray() ?? [], [...media, tests], '', layer);
+        } else if (node.name === 'layer') {
+          const names = query.split(',').map((name) => reader.layer(name.trim(), layer));
+          if (node.block) addAll(node.block.children.toArray(), media, parent, names[0]!);
+        } else if (node.name === 'supports') {
+          // The translation does the work of a modern browser
+          if (!/^\s*not\b/.test(query)) addAll(node.block?.children.toArray() ?? [], media, parent, layer);
+        } else if (node.name === 'import') addImport(query, where(node), media, layer);
+        else if (node.name === 'font-face') sheet.fonts.push(csstree.generate(node));
+        // An animation is reported where it is used
+        else if (node.name !== 'keyframes' && node.name !== 'charset') problems.add('error', `"@${node.name}" is not supported`, where(node));
       }
     }
   }
 
-  if (tree.type === 'StyleSheet') addAll(tree.children.toArray(), []);
+  /** `@import 'file.css' layer(name) (max-width: 480px)` */
+  function addImport(query: string, from: At, media: MediaTest[][], layer: string) {
+    const match = /^(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s)"']+))\s*\)?\s*(layer(?:\(([^)]*)\))?)?\s*(.*)$/.exec(query.trim());
+    const href = match?.[1] ?? match?.[2] ?? match?.[3];
+    if (!href) return void problems.add('error', `"@import ${query}" is not valid`, from);
+    if (!reader.load) return void problems.add('error', `"@import ${query}" can't be read from here: use translateFile()`, from);
+
+    const tests = match![6] ? readMedia(match![6]) : [];
+    if (!tests) return void problems.add('error', `"@import ${query}" has a condition that is not supported`, from);
+    try {
+      const file = reader.load(href, from.source);
+      const parents = outside.from ?? [at.source];
+      if (parents.includes(file.source)) return;
+      const inside = readSheet(file.css, {source: file.source, line: 1}, reader, {
+        media: tests.length > 0 ? [...media, tests] : media,
+        layer: match![4] ? reader.layer(match![5] ?? '', layer) : layer,
+        from: [...parents, file.source],
+      });
+      sheet.rules.push(...inside.rules);
+      sheet.fonts.push(...inside.fonts);
+    } catch (error) {
+      problems.add('error', (error as Error).message, from);
+    }
+  }
+
+  if (tree.type === 'StyleSheet') addAll(tree.children.toArray(), outside.media ?? [], '', outside.layer ?? '');
   return sheet;
 }
 
@@ -222,6 +306,7 @@ export function findScreens(sheets: Sheet[], desktop: number): {query: string; s
     if (test.min > 0 && test.min <= desktop) widths.add(test.min - 1);
     dark ||= test.dark === true;
   }
+  dark ||= sheets.some(({rules}) => rules.some(({declarations}) => declarations.some(({value}) => /light-dark\(/i.test(value))));
   return [
     ...[...widths].sort((a, b) => b - a).map((width) => ({query: `(max-width: ${width}px)`, screen: {width, dark: false}})),
     ...(dark ? [{query: '(prefers-color-scheme: dark)', screen: {width: desktop, dark: true}}] : []),

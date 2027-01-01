@@ -1,5 +1,5 @@
 import type {Element} from 'domhandler';
-import {applies, readDeclarations, type Declaration, type Rule, type Screen, type Sheet} from './css.ts';
+import {applies, compareLayers, readDeclarations, type Declaration, type Rule, type Screen, type Sheet} from './css.ts';
 import {COPIED, INHERITED, SILENT, SUPPORTED} from './defaults.ts';
 import type {At, Problems} from './problems.ts';
 import {call, split, toPixels} from './values.ts';
@@ -9,6 +9,7 @@ export type Side = (typeof SIDES)[number];
 
 const INITIAL: Record<string, string> = {
   display: 'inline',
+  'color-scheme': 'normal',
   color: '#000000',
   'font-family': 'Times, serif',
   'font-weight': 'normal',
@@ -107,6 +108,14 @@ const isLength = (value: string) => /^[+-]?[.\d]|^(calc|min|max|clamp)\(/i.test(
 
 /** Writes a shorthand as the properties it stands for */
 function expand(property: string, value: string): [string, string][] {
+  if (/^border-(inline|block)(-start|-end)/.test(property)) {
+    const physical = property.replace('inline-start', 'left').replace('inline-end', 'right').replace('block-start', 'top').replace('block-end', 'bottom');
+    return expand(physical, value);
+  }
+  if (/^border-(inline|block)/.test(property)) {
+    const sides = property.startsWith('border-inline') ? ['left', 'right'] : ['top', 'bottom'];
+    return sides.flatMap((side) => expand(property.replace(/inline|block/, side), value));
+  }
   const parts = split(value);
   const [first = '', second] = parts;
   const both = (names: [string, string]): [string, string][] => [
@@ -116,6 +125,7 @@ function expand(property: string, value: string): [string, string][] {
 
   if (/^(inherit|initial|unset|revert)$/.test(value)) {
     const names = [...SUPPORTED].filter((name) => name.startsWith(`${property}-`));
+    if (property === 'font') names.push('line-height');
     return names.length > 0 ? names.map((name) => [name, value]) : [[property, value]];
   }
 
@@ -281,6 +291,21 @@ function replaceVariables(value: string, variables: Map<string, string>, seen: s
   return result === undefined ? undefined : replaceVariables(value.slice(0, start) + result + value.slice(end), variables, seen);
 }
 
+/** Keeps the right side of each light-dark(), following `color-scheme` */
+function pickColors(value: string, scheme: string, dark: boolean): string {
+  const start = value.search(/light-dark\(/i);
+  if (start < 0) return value;
+
+  let end = start + 11;
+  for (let depth = 1; depth > 0 && end < value.length; end++) {
+    if (value[end] === '(') depth++;
+    if (value[end] === ')') depth--;
+  }
+  const [light = '', night = light] = split(value.slice(start + 11, end - 1), ',');
+  const isDark = /\bdark\b/.test(scheme) && (dark || !/\blight\b/.test(scheme));
+  return pickColors(value.slice(0, start) + (isDark ? night : light) + value.slice(end), scheme, dark);
+}
+
 const isElement = (node: {type: string}): node is Element => node.type === 'tag' || node.type === 'style' || node.type === 'script';
 
 /** Computes the style of every element, for one screen */
@@ -299,12 +324,16 @@ export function computeStyles(
 
   function compute(element: Element, parent?: Style) {
     // The cascade: origin and importance first, then specificity, then the order
-    const found: {weight: number; specificity: number; declaration: Declaration}[] = [];
+    const found: {weight: number; layer: number[]; specificity: number; declaration: Declaration}[] = [];
     const collect = (rules: Rule[], origin: number) => {
       for (const rule of rules) {
         if (!applies(rule, screen) || !rule.matches(element)) continue;
+        if (rule.ignored) {
+          if (report) problems.add('warning', rule.ignored.message, rule.ignored.at);
+          continue;
+        }
         for (const declaration of rule.declarations) {
-          found.push({weight: order(origin, declaration), specificity: rule.specificity, declaration});
+          found.push({weight: order(origin, declaration), layer: rule.layer, specificity: rule.specificity, declaration});
         }
       }
     };
@@ -315,14 +344,21 @@ export function computeStyles(
     const own = element.attribs.style;
     if (own) {
       if (!inline.has(element)) inline.set(element, readDeclarations(own, locate(element), report ? problems : new (problems.constructor as new () => Problems)()));
-      for (const declaration of inline.get(element)!) found.push({weight: order(2, declaration), specificity: 0, declaration});
+      for (const declaration of inline.get(element)!) found.push({weight: order(2, declaration), layer: [], specificity: 0, declaration});
     }
-    found.sort((a, b) => a.weight - b.weight || a.specificity - b.specificity);
+    found.sort((a, b) => {
+      // With !important, the order of the layers is reversed
+      const layers = compareLayers(a.layer, b.layer) * (a.declaration.important ? -1 : 1);
+      return a.weight - b.weight || layers || a.specificity - b.specificity;
+    });
 
     const variables = new Map(parent?.variables);
     for (const {declaration} of found) {
       if (declaration.property.startsWith('--')) variables.set(declaration.property, declaration.value);
     }
+
+    const schemes = found.filter(({declaration}) => declaration.property === 'color-scheme');
+    const scheme = schemes.at(-1)?.declaration.value ?? parent?.get('color-scheme') ?? 'normal';
 
     const values = new Map<string, Value>();
     if (parent) {
@@ -335,11 +371,12 @@ export function computeStyles(
     for (const {declaration} of found) {
       const {property: name, at} = declaration;
       if (name.startsWith('--')) continue;
-      const value = replaceVariables(declaration.value, variables);
-      if (value === undefined) {
+      const replaced = replaceVariables(declaration.value, variables);
+      if (replaced === undefined) {
         if (report) problems.add('error', `"${name}: ${declaration.value}" uses a variable that does not exist`, at);
         continue;
       }
+      const value = pickColors(replaced, scheme, screen.dark);
       for (const [property, text] of expand(name, value)) {
         const problem = report ? check(property, text) : undefined;
         if (problem) problems.add(problem[0], problem[1], at);
@@ -401,7 +438,7 @@ function readAttributes(element: Element, at: At): Rule[] {
   const declarations = pairs
     .filter((pair): pair is [string, string] => Boolean(pair[1]))
     .map(([property, value]) => ({property, value, important: false, at}));
-  return declarations.length > 0 ? [{matches: () => true, specificity: 0, media: [], declarations}] : [];
+  return declarations.length > 0 ? [{matches: () => true, specificity: 0, media: [], layer: [], declarations}] : [];
 }
 
 export const isGradient = (value: string) => /gradient$/.test(call(value)?.name ?? '');

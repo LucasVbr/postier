@@ -62,6 +62,8 @@ Quatre sources, qui passent toutes par le même chemin :
 3. les `<style>` de la page, et les `<link rel="stylesheet">` avec `translateFile()`, dans l'ordre où ils apparaissent ;
 4. les attributs `style="…"`.
 
+Les `@import` sont suivis, à côté du fichier ou dans un paquet npm (`@import '@lucasvbr/pastel-tokens'`). Il faut passer par `translateFile()` ou la ligne de commande : `translate()` ne lit aucun fichier.
+
 Après cette étape, plus personne ne sait d'où venait une valeur, sauf les messages d'erreur, qui gardent le fichier et la ligne.
 
 ### La cascade : qui gagne ?
@@ -69,8 +71,9 @@ Après cette étape, plus personne ne sait d'où venait une valeur, sauf les mes
 Quand plusieurs déclarations visent le même élément, on les trie, et **la dernière l'emporte** :
 
 1. l'**origine** : navigateur < feuilles de style < attribut `style`. Un `!important` passe devant tout le reste ;
-2. la **spécificité** du sélecteur : un `#id` bat une `.classe`, qui bat une balise ;
-3. l'**ordre** : à égalité, la dernière écrite gagne.
+2. la **couche** (`@layer`) : la dernière couche déclarée gagne, et ce qui est hors couche bat toutes les couches. Avec `!important`, c'est l'inverse ;
+3. la **spécificité** du sélecteur : un `#id` bat une `.classe`, qui bat une balise ;
+4. l'**ordre** : à égalité, la dernière écrite gagne.
 
 ### Le reste du calcul
 
@@ -79,6 +82,7 @@ Quand plusieurs déclarations visent le même élément, on les trie, et **la de
 - **Héritage** : `color` ou `font-size` passent aux enfants, pas `padding` ni `background`.
 - **Unités** : `em`, `rem`, `%`, `pt`, `calc()`, `min()`, `max()` et `clamp()` deviennent des pixels.
 - **Couleurs** : tout devient `#rrggbb`, même `hsl()` et `oklch()`. L'ancien Outlook ne connaît pas la transparence : `rgb(0 0 0 / 50%)` est donc **mélangé à la couleur de fond** qui est derrière.
+- **`light-dark(clair, sombre)`** : on garde la bonne couleur selon `color-scheme`. Le mail reçoit ainsi un mode sombre sans écrire de media query.
 - **CSS imbriqué** : `.card { h2 { … } }` est mis à plat.
 
 ## 4. Étape 2 : le modèle web
@@ -329,6 +333,8 @@ Devient :
 </table>
 ```
 
+Une hauteur (`min-height: 40px`) devient du `padding` au-dessus et au-dessous du texte, car un lien n'a pas de hauteur dans l'ancien Outlook.
+
 ### Un lien autour d'un bloc
 
 `<a>` autour d'une carte entière ne marche pas partout, car un lien ne peut pas contenir de tableau. Postier **répète donc le lien** sur chaque texte et chaque image de la carte. Le fond entre les textes n'est pas cliquable.
@@ -473,6 +479,8 @@ Les messageries qui ne les connaissent pas les ignorent, sans casser la mise en 
 ### Ignorées, avec un avertissement
 
 `transition`, `animation`, `:hover`, `::before`, `::after`, `cursor`, `filter`, `object-fit`, `z-index`…
+
+Les règles qui dépendent du lecteur, comme `:focus` ou `@media (forced-colors: active)`, ne s'appliquent jamais.
 
 ## 10. Les limites
 

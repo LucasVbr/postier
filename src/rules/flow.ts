@@ -197,6 +197,24 @@ export function isButton({tag, style, attributes, children}: WebBox): boolean {
   return padding(style).some(Boolean) || style.get('background-color') !== 'transparent' || style.get('background-image') !== 'none';
 }
 
+/** The padding of a button. Its height becomes padding too: links have no height in old Outlook. */
+function buttonSpaces(style: Style, width: number): number[] {
+  const spaces = padding(style, width);
+  const size = style.length('height') ?? style.length('min-height');
+  if (size === undefined) return spaces;
+
+  const {top, bottom} = edges(style, width);
+  const line = style.get('line-height');
+  const text = line === 'normal' ? style.fontSize * 1.15 : /^[.\d]+$/.test(line) ? Number(line) * style.fontSize : style.px('line-height');
+  const missing = Math.round(style.get('box-sizing') === 'border-box' ? size - top - bottom - text : size - text);
+  if (missing <= 0) return spaces;
+
+  const above = /flex$/.test(style.get('display')) && style.get('align-items') === 'center' ? Math.floor(missing / 2) : 0;
+  spaces[0]! += above;
+  spaces[2]! += missing - above;
+  return spaces;
+}
+
 function buttonBlock(box: WebBox, context: Context, options: Options): Button {
   const {style} = box;
   const painted = paint(style, context.behind);
@@ -214,7 +232,7 @@ function buttonBlock(box: WebBox, context: Context, options: Options): Button {
   const full = options.item
     ? context.width > natural + 1
     : explicit !== undefined ? outerWidth(style, explicit) >= context.width : !options.fit && !inline;
-  const spaces = padding(style, context.width);
+  const spaces = buttonSpaces(style, context.width);
 
   // A fixed size becomes space around the text
   if (explicit !== undefined && !full) {
@@ -232,7 +250,7 @@ function buttonBlock(box: WebBox, context: Context, options: Options): Button {
     padding: spaces,
     full,
     align: toAlign(options.align),
-    className: vary(box, context, (variant) => ({...text(variant), padding: writeSides(padding(variant, context.width))})),
+    className: vary(box, context, (variant) => ({...text(variant), padding: writeSides(buttonSpaces(variant, context.width))})),
     paintClass: vary(box, context, (variant) => paint(variant, context.behind, true)),
   };
 }

@@ -1,0 +1,26 @@
+<!-- What a design system looks like: tokens, layers, light-dark() and component classes -->
+<style>
+  :root { color-scheme: light dark; --ink: light-dark(#16212b, #e6ebef); --soft: light-dark(#e1e9f0, #22323f); --line: light-dark(#d0d8df, #2a3640); --gap: 0.75rem }
+  @layer base, components;
+  @layer components {
+    .list { margin: 0; padding: 0; list-style: none }
+    .item + .item { border-top: 1px solid var(--line) }
+    .row { display: flex; align-items: center; gap: var(--gap); padding: var(--gap) }
+    .avatar { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--soft); font-weight: 600; line-height: 1 }
+    .content { flex: 1; min-width: 0; overflow-wrap: anywhere }
+    .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--soft); font-size: 0.875rem }
+    .alert { display: flex; padding: var(--gap); border: 1px solid var(--line); border-inline-start: calc(2px * 2) solid #8a5a00; margin-block: 1rem }
+    .button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 2.5rem; padding: 0 1rem; font: inherit; line-height: 1.25; text-decoration: none; background: #3f6382; color: #fff; &:hover { background: #325270 } }
+    @media (forced-colors: active) { .item { border-color: CanvasText } }
+  }
+  @layer base { #page { color: red; font: 16px/1.5 Arial, sans-serif } }
+  #page { color: var(--ink) }
+</style>
+<div id="page">
+  <ul class="list">
+    <li class="item"><div class="row"><span class="avatar">CD</span><div class="content"><strong>Camille Dupont</strong><br>camille@example.com</div><span class="badge">Nouveau</span></div></li>
+    <li class="item"><div class="row"><div class="content">Budget</div></div></li>
+  </ul>
+  <div class="alert"><div>À traiter aujourd'hui</div></div>
+  <a class="button" href="https://example.com">Répondre</a>
+</div>

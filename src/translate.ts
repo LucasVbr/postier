@@ -1,7 +1,7 @@
 import {adapter} from 'parse5-htmlparser2-tree-adapter';
 import {parse} from 'parse5';
 import type {Document, Element} from 'domhandler';
-import {findScreens, readSheet, type Sheet} from './css.ts';
+import {findScreens, readSheet, SheetReader, type Load, type Sheet} from './css.ts';
 import {BROWSER_CSS} from './defaults.ts';
 import {generatePage} from './generate.ts';
 import {Responsive} from './mail.ts';
@@ -28,8 +28,8 @@ const DESKTOP = 1024;
 /** Gmail hides the end of bigger mails */
 const GMAIL_LIMIT = 102_000;
 
-/** Stylesheets read from the disk. An empty `<style data-postier-file="name">` marks the place of each one. */
-export type Files = {page: string; sheets: Map<string, string>};
+/** For a page that comes from the disk: its name, and how to read its stylesheets */
+export type Files = {page: string; load: Load};
 
 export function translatePage(html: string, {css, width = 600, onWarning}: Options, files?: Files): string {
   const source = files?.page ?? 'html';
@@ -40,35 +40,42 @@ export function translatePage(html: string, {css, width = 600, onWarning}: Optio
     source,
     line: element.sourceCodeLocation?.startLine ?? element.children.find((child) => child.sourceCodeLocation)?.sourceCodeLocation?.startLine ?? 1,
   });
-  const find = (name: string, from: Element = root): Element[] =>
-    from.children.flatMap((child) => ('attribs' in child ? [...(child.name === name ? [child] : []), ...find(name, child)] : []));
+  const find = (names: string[], from: Element = root): Element[] =>
+    from.children.flatMap((child) => ('attribs' in child ? [...(names.includes(child.name) ? [child] : []), ...find(names, child)] : []));
 
   // 1. CSS: every source goes through the same cascade
   const sheets: Sheet[] = [];
-  if (css) sheets.push(readSheet(css, {source: 'css', line: 1}, problems));
-  for (const style of find('style')) {
-    const name = style.attribs['data-postier-file'];
-    const file = name === undefined ? undefined : files?.sheets.get(name);
-    const text = style.children[0];
-    if (file !== undefined) sheets.push(readSheet(file, {source: name!, line: 1}, problems));
-    else if (text?.type === 'text') {
-      const line = text.sourceCodeLocation?.startLine ?? locate(style).line;
-      sheets.push(readSheet(text.data, {source, line}, problems));
-    }
-  }
-  for (const link of find('link')) {
-    if (/stylesheet/i.test(link.attribs.rel ?? '')) {
-      problems.add('error', `"${link.attribs.href}" can't be read from here: use translateFile(), or the css option`, locate(link));
+  const reader = new SheetReader(problems, files?.load);
+  if (css) sheets.push(readSheet(css, {source: 'css', line: 1}, reader));
+
+  for (const element of find(['style', 'link'])) {
+    const {href = '', rel = '', media} = element.attribs;
+    const wrap = (text: string) => (media ? `@media ${media} {${text}}` : text);
+    const text = element.children[0];
+
+    if (element.name === 'style' && text?.type === 'text') {
+      sheets.push(readSheet(wrap(text.data), {source, line: text.sourceCodeLocation?.startLine ?? locate(element).line}, reader));
+    } else if (element.name === 'link' && /\bstylesheet\b/i.test(rel)) {
+      if (!files) {
+        problems.add('error', `"${href}" can't be read from here: use translateFile(), or the css option`, locate(element));
+        continue;
+      }
+      try {
+        const file = files.load(href, source);
+        sheets.push(readSheet(wrap(file.css), {source: file.source, line: 1}, reader));
+      } catch (error) {
+        problems.add('error', (error as Error).message, locate(element));
+      }
     }
   }
 
   // 2. Web model: a style for each element, on each screen of the page
-  const browser = readSheet(BROWSER_CSS, {source: 'browser', line: 1}, new Problems());
+  const browser = readSheet(BROWSER_CSS, {source: 'browser', line: 1}, new SheetReader(new Problems()));
   const variants = findScreens(sheets, DESKTOP);
   const styles = [{width: DESKTOP, dark: false}, ...variants.map(({screen}) => screen)].map((screen) =>
     computeStyles(root, browser, sheets, screen, locate, problems, true),
   );
-  const body = find('body')[0]!;
+  const body = find(['body'])[0]!;
   const page = readWeb(body, styles, locate, problems);
 
   // 3. Rules: from the web model to the mail model
@@ -86,7 +93,7 @@ export function translatePage(html: string, {css, width = 600, onWarning}: Optio
   if (errors.length > 0) throw new PostierError(errors);
 
   // 4. Generator: from the mail model to text
-  const title = find('title')[0]?.children[0];
+  const title = find(['title'])[0]?.children[0];
   const result = generatePage({
     lang: root.attribs.lang,
     dir: root.attribs.dir,

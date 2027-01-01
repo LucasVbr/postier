@@ -23,12 +23,16 @@ export function textCss(style: Style, behind: string): Css {
     'letter-spacing': style.get('letter-spacing') === 'normal' ? 'normal' : `${round(style.px('letter-spacing'))}px`,
     'text-transform': style.get('text-transform'),
     'text-decoration': style.get('text-decoration'),
+    'overflow-wrap': style.has('overflow-wrap') ? style.get('overflow-wrap') : 'normal',
+    // The old name of `overflow-wrap: anywhere`, known by more clients
+    'word-break': style.has('word-break') ? style.get('word-break') : style.get('overflow-wrap') === 'anywhere' ? 'break-word' : 'normal',
   };
 }
 const round = (value: number) => Math.round(value * 100) / 100;
 
 const DEFAULTS: Css = {
   'line-height': 'normal', 'font-style': 'normal', 'text-align': 'left', 'letter-spacing': 'normal', 'text-transform': 'none', 'text-decoration': 'none',
+  'overflow-wrap': 'normal', 'word-break': 'normal',
 };
 
 /** Without the values that are already the default */
