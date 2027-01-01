@@ -10,6 +10,7 @@ HTML + CSS -> web model (`src/web.ts`) -> rules (`src/rules/`) -> mail model (`s
 - For a new rule: add a test, and a case in `test/pages/`, then run `bun test`, `bun run typecheck` and `bun run compare`.
 - Run `bun run docs` when the output changes: a test checks the examples of the documentation.
 - `site/` is the website (https://projects.lucasvbr.dev/postier/), made with Starlight from `docs/` and `test/frameworks/`. Run `bun run site` after changing them: it fails on a broken link. Its theme is `@lucasvbr/pastel-starlight`, from the repository of Pastel.
+- Branches follow gitflow. `main` is production: Dokploy deploys the site on every push to it. `develop` gathers the work: `feature/*` start from `develop` and return to it by PR. `release/*` start from `develop`, go to `main` with a `vX.Y.Z` tag, then back to `develop`. `hotfix/*` start from `main` and go to `main` and `develop`. Merge with a merge commit, never squash or rebase.
 - Commits and PRs in English. The documentation exists in English (`docs/en/`) and French (`docs/fr/`): change both together, a test checks that they have the same structure. Don't publish on npm without asking.
 
 Default to using Bun instead of Node.js.
