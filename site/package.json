@@ -7,7 +7,8 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
-    "@fontsource-variable/instrument-sans": "^5.2.8",
+    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@lucasvbr/pastel-starlight": "^0.1.0",
     "@lucasvbr/pastel-tokens": "^0.2.0",
     "astro": "^7.5.8",
     "mermaid": "^13.0.0"

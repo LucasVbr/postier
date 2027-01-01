@@ -9,7 +9,7 @@ HTML + CSS -> web model (`src/web.ts`) -> rules (`src/rules/`) -> mail model (`s
 - Widths in the mail model are whole pixels, already computed.
 - For a new rule: add a test, and a case in `test/pages/`, then run `bun test`, `bun run typecheck` and `bun run compare`.
 - Run `bun run docs` when the output changes: a test checks the examples of the documentation.
-- `site/` is the website (https://projects.lucasvbr.dev/postier/), made with Starlight from `docs/` and `test/frameworks/`. Run `bun run site` after changing them: it fails on a broken link. `site/theme/` is Pastel for Starlight: nothing about postier in it, it will become a package.
+- `site/` is the website (https://projects.lucasvbr.dev/postier/), made with Starlight from `docs/` and `test/frameworks/`. Run `bun run site` after changing them: it fails on a broken link. Its theme is `@lucasvbr/pastel-starlight`, from the repository of Pastel.
 - Commits and PRs in English. The documentation exists in English (`docs/en/`) and French (`docs/fr/`): change both together, a test checks that they have the same structure. Don't publish on npm without asking.
 
 Default to using Bun instead of Node.js.

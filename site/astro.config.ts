@@ -1,6 +1,6 @@
 import starlight from '@astrojs/starlight';
+import pastel from '@lucasvbr/pastel-starlight';
 import {defineConfig} from 'astro/config';
-import pastel from './theme/index.ts';
 
 export default defineConfig({
   site: 'https://projects.lucasvbr.dev',

@@ -11,8 +11,6 @@ const FILES: Record<string, string> = {
   'fr/translation': 'fr/traduction.md',
 };
 
-const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
 function adapt(text: string, file: string, base: string) {
   const title = /^# (.+)$/m.exec(text)![1]!;
   const body = text
@@ -20,7 +18,6 @@ function adapt(text: string, file: string, base: string) {
     // The links between languages and the summary are already in the page
     .replace(/^.*(English|Français).*·.*\n/m, '')
     .replace(/^(\d+\. \[.*\]\(#.*\)\n)+/m, '')
-    .replace(/```mermaid\n([\s\S]*?)```/g, (_, source: string) => `<div class="mermaid">${escape(source).replace(/\n+/g, '\n')}</div>`)
     .replace(/\]\(([^)#:]+\.md)(#[^)]*)?\)/g, (_, path: string, anchor = '') => {
       const target = new URL(path, `file:///${file}`).pathname.slice(1);
       const id = Object.keys(FILES).find((id) => FILES[id] === target);

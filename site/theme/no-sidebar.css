@@ -1,8 +1,0 @@
-/* The links at the top replace the menu on the left. On a phone, they are in the menu. */
-@media (min-width: 50rem) {
-  .page > .sidebar { display: none }
-  :root { --sl-content-inline-start: 0rem !important }
-}
-@media (min-width: 72rem) {
-  [data-has-sidebar][data-has-toc] .main-pane { --sl-content-margin-inline: auto }
-}
