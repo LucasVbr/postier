@@ -1,68 +1,32 @@
 {
-  "name": "@lucasvbr/postier",
-  "version": "0.1.2",
-  "description": "Write emails like web pages: translates flexbox, grid and modern CSS into email-safe tables",
+  "name": "postier",
+  "private": true,
   "type": "module",
-  "workspaces": ["site"],
-  "license": "MIT",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./file": {
-      "types": "./dist/file.d.ts",
-      "import": "./dist/file.js"
-    }
-  },
-  "bin": {
-    "postier": "dist/cli.js"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "files": [
-    "dist"
+  "workspaces": [
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
-    "postier": "bun src/cli.ts",
+    "postier": "bun packages/postier/src/cli.ts",
     "typecheck": "bun check",
     "test": "bun test",
-    "build": "rm -rf dist && bun build src/index.ts src/file.ts src/cli.ts --outdir dist --target node --packages external --splitting && tsc -p tsconfig.build.json",
-    "compare": "bun scripts/compare.ts",
-    "docs": "bun scripts/docs.ts",
-    "site": "bun site/demos.ts && bun --cwd site --bun astro build && bun site/check.ts",
-    "site:dev": "bun site/demos.ts && bun --cwd site --bun astro dev",
-    "site:serve": "bun site/serve.ts"
-  },
-  "dependencies": {
-    "css-select": "^7.0.0",
-    "css-tree": "^3.2.1",
-    "domhandler": "^6.0.1",
-    "parse5": "^8.1.1",
-    "parse5-htmlparser2-tree-adapter": "^8.0.2"
+    "build": "bun run --cwd packages/postier build",
+    "compare": "bun packages/postier/scripts/compare.ts",
+    "docs": "bun packages/postier/scripts/docs.ts",
+    "site": "bun apps/doc/demos.ts && bun --cwd apps/doc --bun astro build && bun apps/doc/check.ts",
+    "site:dev": "bun apps/doc/demos.ts && bun --cwd apps/doc --bun astro dev",
+    "site:serve": "bun apps/doc/serve.ts",
+    "changeset": "changeset"
   },
   "devDependencies": {
-    "@lucasvbr/pastel-css": "^0.6.0",
-    "@lucasvbr/pastel-tokens": "^0.2.0",
-    "@picocss/pico": "^2.1.1",
+    "@changesets/cli": "^3.2.0",
     "@types/bun": "^1.5.0",
-    "@types/css-tree": "^3.2.0",
-    "bootstrap": "^5.3.9",
-    "bulma": "^1.0.4",
-    "foundation-sites": "^6.9.0",
-    "milligram": "^1.4.1",
-    "open-props": "^1.7.23",
-    "playwright": "^1.66.1",
-    "simpledotcss": "^2.3.10",
-    "typescript": "^7.1.2",
-    "water.css": "^2.1.1"
+    "typescript": "^7.1.2"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/LucasVbr/postier.git"
   },
-  "homepage": "https://projects.lucasvbr.dev/postier/",
-  "bugs": "https://github.com/LucasVbr/postier/issues",
+  "license": "MIT",
   "author": "Lucàs Vabre"
 }

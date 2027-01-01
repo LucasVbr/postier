@@ -24,9 +24,9 @@
     "noUnusedLocals": true
   },
   "include": [
-    "src",
-    "test",
-    "scripts",
-    "site/*.ts"
+    "packages/postier/src",
+    "packages/postier/test",
+    "packages/postier/scripts",
+    "apps/doc/*.ts"
   ]
 }

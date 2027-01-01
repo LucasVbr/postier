@@ -1070,6 +1070,8 @@ Tout le reste (cascade, unités, couleurs, mise en page) est écrit dans postier
 
 ## 13. Ajouter une règle
 
+Le paquet est dans `packages/postier/` du dépôt : les chemins de cette page partent de là.
+
 | Fichier | Rôle |
 |---|---|
 | `src/css.ts` | Lire les feuilles de style, les sélecteurs et les media queries |

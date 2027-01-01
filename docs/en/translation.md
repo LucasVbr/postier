@@ -1070,6 +1070,8 @@ Everything else (cascade, units, colors, layout) is written in postier.
 
 ## 13. Adding a rule
 
+The package is in `packages/postier/` of the repository: the paths of this page start there.
+
 | File | Role |
 |---|---|
 | `src/css.ts` | Reading stylesheets, selectors and media queries |
