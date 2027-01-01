@@ -282,7 +282,7 @@ function check(property: string, value: string): [level: 'error' | 'warning', me
   if (/^grid-(template|auto)-rows$/.test(property) && !/^(auto|none|min-content|max-content|1fr)$/.test(value)) {
     return ['warning', `${text} is ignored: rows follow their content`];
   }
-  if (property === 'direction' && value === 'rtl') return ['error', `${text} is not supported yet: postier only writes from left to right`];
+  if (property === 'direction' && value === 'rtl') return ['error', `${text} is not supported yet: Postier only writes from left to right`];
   if (/^(z-index|visibility)$/.test(property)) return ['warning', `${text} is ignored`];
   if (SUPPORTED.has(property) || COPIED.has(property) || /^border-.*radius$/.test(property) || SILENT.test(property)) return undefined;
   if (/^(none|normal|auto|0)$/.test(value)) return undefined;

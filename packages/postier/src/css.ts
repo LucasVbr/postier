@@ -287,7 +287,7 @@ export function readSheet(css: string, at: At, reader: SheetReader, outside: {me
           });
         } catch {
           // What remains without the reader is not always a selector, such as `:is(:hover)`
-          if (!message) problems.add('error', `"${text}" is not a selector postier can read`, where(node));
+          if (!message) problems.add('error', `"${text}" is not a selector Postier can read`, where(node));
         }
       }
     }

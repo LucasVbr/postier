@@ -1,8 +1,8 @@
-# How postier translates a page into an email
+# How Postier translates a page into an email
 
 **English** · [Français](../fr/traduction.md)
 
-This document explains **everything postier does** between your page and the email: why, in what order, and with which rules. Every example is produced by postier itself, and a test checks that they are up to date.
+This document explains **everything Postier does** between your page and the email: why, in what order, and with which rules. Every example is produced by Postier itself, and a test checks that they are up to date.
 
 Do you only want to write an email? Start with [the guide](guide.md).
 
@@ -31,7 +31,7 @@ An email is HTML, but each client displays it in its own way:
 
 The details for each client are in [the guide](guide.md#9-what-each-client-shows).
 
-What they all share is **tables, with the style written on each element**. So this is what postier produces.
+What they all share is **tables, with the style written on each element**. So this is what Postier produces.
 
 The big difference with the web: a browser **computes** the layout when it displays the page. Here, we can't rely on the client to do it. Postier does this work in advance, for a known width: **600 pixels**. This is what makes the translation possible.
 
@@ -51,7 +51,7 @@ The **web model** describes what the author wanted: "a row, with 24 px between t
 
 If you have studied metamodeling, here are the matching words:
 
-| Term | In postier |
+| Term | In Postier |
 |---|---|
 | Source metamodel | The `WebBox` and `WebText` types, in `src/web.ts` |
 | Target metamodel | The `Block` type, in `src/mail.ts` |
@@ -206,13 +206,13 @@ Becomes:
 
 ### The rest of the work
 
-- **Variables**: each `var(--x)` is replaced by its value, or by its fallback. Children receive the result, and `@property` is followed. With an unknown variable, the property goes back to its starting value, as in a browser, and postier warns you.
+- **Variables**: each `var(--x)` is replaced by its value, or by its fallback. Children receive the result, and `@property` is followed. With an unknown variable, the property goes back to its starting value, as in a browser, and Postier warns you.
 - **Shorthands**: `padding: 8px 12px` becomes four properties, `flex: 1` becomes three. The rules then have a single form to read.
 - **Inheritance**: `color` or `font-size` go down to the children, `padding` and `background` don't.
 - **Units**: `em`, `rem`, `%`, `pt`, `calc()`, `min()`, `max()` and `clamp()` become pixels.
 - **`light-dark(light, dark)`**: the right color is kept, following `color-scheme`. The email gets a dark mode without any media query to write.
 - **Nested CSS**: `.card { h2 { … } }` is flattened.
-- **`@supports`**: postier answers like a modern browser.
+- **`@supports`**: Postier answers like a modern browser.
 - **Old browsers**: `:-moz-…`, `display: -ms-flexbox` and the like are skipped without a word, as modern browsers do.
 - **`vw`** in a font size is computed for each screen: 1024 px wide for a computer.
 
@@ -220,7 +220,7 @@ Becomes:
 
 `hsl()`, `oklch()`, `color-mix()` and the others become `#rrggbb`, the only form understood everywhere, along with names such as `white`.
 
-Old Outlook has no transparency. So postier **blends the color with the background** behind it. White at 50% on black becomes a gray:
+Old Outlook has no transparency. So Postier **blends the color with the background** behind it. White at 50% on black becomes a gray:
 
 ```html
 <div style="background: #000000; padding: 8px; color: rgb(255 255 255 / 50%)">Gray</div>
@@ -539,11 +539,11 @@ Becomes:
 
 Below 516 px, even two items no longer fit: they all go below one another.
 
-To find this width, postier cuts the lines again for narrower and narrower screens, until the result changes. Columns in `%` shrink with the row, so they never stack by themselves: only a media query can do it, such as `col-md-6` in Bootstrap.
+To find this width, Postier cuts the lines again for narrower and narrower screens, until the result changes. Columns in `%` shrink with the row, so they never stack by themselves: only a media query can do it, such as `col-md-6` in Bootstrap.
 
 ### Negative margins on a row
 
-Most frameworks build their columns this way: each one has 12 px on both sides, and the row has margins of −12 px to hide the space at the two ends. An email can't go out of its parent, so postier **takes that space off the first and last columns** instead:
+Most frameworks build their columns this way: each one has 12 px on both sides, and the row has margins of −12 px to hide the space at the two ends. An email can't go out of its parent, so Postier **takes that space off the first and last columns** instead:
 
 ```html
 <style>
@@ -744,7 +744,7 @@ A height (`min-height: 40px`) becomes `padding` above and below the text, becaus
 
 ### A link around a block
 
-An `<a>` around a whole card does not work everywhere, because some clients don't accept a table inside a link. So postier **repeats the link** on each text and each image of the card. The background between the texts is not clickable.
+An `<a>` around a whole card does not work everywhere, because some clients don't accept a table inside a link. So Postier **repeats the link** on each text and each image of the card. The background between the texts is not clickable.
 
 ```html
 <a href="https://example.com" style="display: block; color: #222222; text-decoration: none">
@@ -852,7 +852,7 @@ Becomes:
 - `!important` is required: without it, the style written on the element would always win.
 - Two elements that change in the same way share the same class. This keeps the `<style>` short, and Gmail only accepts 16 KB of it.
 
-A "mobile first" page, with `min-width`, gives the same result: postier always starts from the large screen.
+A "mobile first" page, with `min-width`, gives the same result: Postier always starts from the large screen.
 
 ### What can change from one screen to another
 
@@ -1042,7 +1042,7 @@ Those with almost no visible effect in an email, such as `cursor`, `user-select`
 - **`%` and columns that don't stack on phones**: the values are computed for 600 px, then shrunk by the client. It is close to the web, but not identical.
 - **Gmail with an account that is not from Google** (mobile app): it removes `<style>`, so the columns don't stack. The email stays readable, only smaller.
 - **Dark mode**: ignored by Gmail and Yahoo.
-- **Gmail cuts emails over 102 KB**: postier warns you.
+- **Gmail cuts emails over 102 KB**: Postier warns you.
 - **Showing on phones an element hidden on large screens** is not possible.
 - **Right-to-left languages** (Arabic, Hebrew): not possible yet.
 
@@ -1066,7 +1066,7 @@ Those with almost no visible effect in an email, such as `cursor`, `user-select`
 | `css-tree` | Reads CSS |
 | `css-select` | Tells whether an element matches a selector |
 
-Everything else (cascade, units, colors, layout) is written in postier.
+Everything else (cascade, units, colors, layout) is written in Postier.
 
 ## 13. Adding a rule
 
@@ -1107,7 +1107,7 @@ The rest comes for free: the cascade, the variables, and even the change on phon
 ```mermaid
 flowchart LR
   P["test/pages/*.html<br>test/frameworks/*.html"] --> C1["Chromium"]
-  P --> T(["postier"]) --> C2["Chromium"]
+  P --> T(["Postier"]) --> C2["Chromium"]
   C1 --> W1["position of<br>each word"]
   C2 --> W2["position of<br>each word"]
   W1 & W2 --> Q{"Same?"}

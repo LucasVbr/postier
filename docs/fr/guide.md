@@ -1,8 +1,8 @@
-# Écrire un mail avec postier
+# Écrire un mail avec Postier
 
 [English](../en/guide.md) · **Français**
 
-Ce guide montre comment **utiliser** postier. Pour savoir comment il marche à l'intérieur, lis [Comment postier traduit une page en mail](traduction.md).
+Ce guide montre comment **utiliser** Postier. Pour savoir comment il marche à l'intérieur, lis [Comment Postier traduit une page en mail](traduction.md).
 
 1. [En deux mots](#1-en-deux-mots)
 2. [Ton premier mail](#2-ton-premier-mail)
@@ -22,7 +22,7 @@ Tu écris une page web normale, avec `flex`, `grid`, des variables et un fichier
 
 ```mermaid
 flowchart LR
-  A["page.html<br>style.css"] --> B(["postier"])
+  A["page.html<br>style.css"] --> B(["Postier"])
   B --> C["mail.html"]
   B -.-> D["erreurs et<br>avertissements"]
   C --> E["ton service<br>d'envoi"]
@@ -32,7 +32,7 @@ Postier n'envoie rien : il rend du HTML, que tu donnes à ton service d'envoi.
 
 ## 2. Ton premier mail
 
-Installe postier dans ton projet (avec npm : `npm install --save-dev @lucasvbr/postier`) :
+Installe Postier dans ton projet (avec npm : `npm install --save-dev @lucasvbr/postier`) :
 
 ```bash
 bun add --dev @lucasvbr/postier
@@ -315,7 +315,7 @@ Le plus sûr est de **remplir d'abord, puis traduire** :
 flowchart LR
   A["template<br>EJS, Pug, Handlebars…"] --> B["page HTML<br>remplie"]
   D["données"] --> B
-  B --> C(["postier"]) --> E["mail"]
+  B --> C(["Postier"]) --> E["mail"]
 ```
 
 Postier voit alors le vrai texte, et calcule les bonnes largeurs.
@@ -328,7 +328,7 @@ Tu peux aussi faire l'inverse, **traduire une fois et remplir à chaque envoi**.
 
 Mais attention à trois pièges :
 
-- **Dans une valeur CSS**, `{{couleur}}` est refusé : postier doit connaître la valeur pour calculer.
+- **Dans une valeur CSS**, `{{couleur}}` est refusé : Postier doit connaître la valeur pour calculer.
 - **Autour des lignes d'un `<table>`**, une boucle comme `{{#each}}` est déplacée avant le tableau. C'est la règle du HTML, tous les navigateurs font pareil.
 - **Une largeur qui dépend du texte** est calculée pour `{{nom}}`, pas pour « Alexandra ». Donne plutôt une largeur fixe, ou `flex: 1`.
 
@@ -350,7 +350,7 @@ La **mise en page** est la même partout. Seuls les détails changent :
 2. Sauf dans l'application mobile avec un compte qui n'est pas de Google.
 3. Une couleur unie les remplace. Pour une image de fond, ajoute un `background-color`.
 
-Ces informations viennent de [Can I email](https://www.caniemail.com), relevées en janvier 2027. La première ligne est ce que postier cherche à garantir : le résultat est contrôlé dans Chromium, et seulement simulé pour l'ancien Outlook.
+Ces informations viennent de [Can I email](https://www.caniemail.com), relevées en janvier 2027. La première ligne est ce que Postier cherche à garantir : le résultat est contrôlé dans Chromium, et seulement simulé pour l'ancien Outlook.
 
 « L'ancien Outlook » est l'application Windows classique. Microsoft la maintient [au moins jusqu'en 2035](https://mc.merill.net/message/MC1594989) : les tableaux ont encore de beaux jours devant eux.
 

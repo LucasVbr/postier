@@ -37,7 +37,7 @@ export function outerWidth(style: Style, size: number, width = 0): number {
 export function color(style: Style, property: string, behind: string): string {
   const value = style.get(property);
   const result = toColor(value.replace(/currentcolor/gi, style.get('color')), behind);
-  if (!result) style.report('error', `"${property}: ${value}" is not a color postier can convert`, property);
+  if (!result) style.report('error', `"${property}: ${value}" is not a color Postier can convert`, property);
   return result ?? '#000000';
 }
 
