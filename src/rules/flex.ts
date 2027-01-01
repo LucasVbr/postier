@@ -93,9 +93,11 @@ function layoutRow(container: WebBox, items: WebBox[], context: Context): Block[
   });
 
   const stacking = stackedScreens(container, context, isRow);
-  if (wraps && lines.length === 1 && items.length > 1) {
-    // On a phone, the line would wrap as soon as the items don't fit
-    const needed = Math.ceil(used + context.mail - context.width);
+  if (wraps && lines.some(({length}) => length > 1)) {
+    // On a phone, a line would wrap again as soon as its items don't fit
+    const widest = Math.max(...lines.filter(({length}) => length > 1).map((line) =>
+      line.reduce((sum, i) => sum + Math.max(sizes[i]!.base, sizes[i]!.min), gap * (line.length - 1))));
+    const needed = Math.ceil(widest + context.mail - context.width);
     if (needed > 320) stacking.push([`(max-width: ${Math.min(needed, context.mail)}px)`, Math.round(style.px('row-gap'))]);
   }
 

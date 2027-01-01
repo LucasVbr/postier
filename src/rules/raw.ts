@@ -1,5 +1,5 @@
 import type {Css, Raw} from '../mail.ts';
-import {writeSides} from '../values.ts';
+import {split, toPixels, writeSides} from '../values.ts';
 import {isBlank, isBlock, isHidden, type WebBox, type WebNode} from '../web.ts';
 import {outerWidth, padding, paint} from './box.ts';
 import {vary, type Context} from './context.ts';
@@ -55,8 +55,12 @@ function write(node: WebNode, context: Context, {root, first, last}: Edges = {})
     else if (value.endsWith('%')) extra += ` width="${value}"`;
   }
   if (tag === 'table') {
-    extra += ' cellpadding="0" cellspacing="0" border="0"';
-    values['border-collapse'] = style.get('border-collapse') === 'auto' ? 'separate' : style.get('border-collapse');
+    const collapse = style.get('border-collapse');
+    const [across = 0, down = across] = collapse === 'collapse' ? [] : split(style.get('border-spacing')).map((size) => Math.round(toPixels(size, style.units) ?? 0));
+    extra += ` cellpadding="0" cellspacing="${across}" border="0"`;
+    values['border-collapse'] = collapse;
+    // The attribute only holds one number
+    if (down !== across) values['border-spacing'] = `${across}px ${down}px`;
   }
   if (values['background-color']) extra += ` bgcolor="${values['background-color']}"`;
 

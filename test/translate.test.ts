@@ -117,6 +117,10 @@ describe('other screens', () => {
   test('flex-wrap stacks when items no longer fit', () => {
     expect(media(`<style>.r { display: flex; flex-wrap: wrap } .c { flex: 1 1 250px }</style>${row}`)).toContain('@media (max-width: 500px)');
   });
+  test('flex-wrap stacks too when it already needs several lines', () => {
+    const html = '<div style="display:flex;flex-wrap:wrap;gap:16px"><p style="width:250px">a</p><p style="width:250px">b</p><p style="width:250px">c</p></div>';
+    expect(media(html)).toContain('(max-width: 516px)');
+  });
   test('text and colors', () => {
     const css = media('<style>@media (max-width: 400px) { p { font-size: 20px } } @media (prefers-color-scheme: dark) { p { color: white } }</style><p>a');
     expect(css).toContain('font-size:20px!important');
@@ -143,6 +147,10 @@ describe('content', () => {
     expect(content('<p>a <span style="white-space:nowrap">b c</span></p>')).toContain('<span style="white-space:nowrap">b c</span>');
     expect(content('<p>a <span style="margin:4px 8px">b</span></p>')).toContain('<span style="margin:0 8px">b</span>');
     expect(content('<p style="text-shadow:0 1px 2px #000">a</p>')).toContain('text-shadow:0 1px 2px #000');
+  });
+  test('a table of data keeps the space between its cells', () => {
+    expect(content('<table><tr><td>a</table>')).toContain('cellspacing="2"');
+    expect(content('<table style="border-collapse:collapse"><tr><td>a</table>')).toContain('cellspacing="0"');
   });
   test('a link around blocks is repeated on each text', () => {
     const html = content('<a href="https://a.fr" style="display:block"><h2>a</h2><p>b</p></a>');
