@@ -16,13 +16,15 @@ Write emails like web pages. Postier translates flexbox, grid and modern CSS int
 
 becomes a table with cells of 288, 24 and 288 pixels.
 
-> Work in progress: not published on npm yet.
-
 ## Usage
 
+```bash
+bun add --dev @lucasvbr/postier    # or: npm install --save-dev @lucasvbr/postier
+```
+
 ```ts
-import {translate} from 'postier';
-import {translateFile} from 'postier/file';
+import {translate} from '@lucasvbr/postier';
+import {translateFile} from '@lucasvbr/postier/file';
 
 // From a file: its <link rel="stylesheet"> are read too
 const mail = await translateFile('welcome.html');
@@ -31,11 +33,10 @@ const mail = await translateFile('welcome.html');
 const other = translate(html, {css});
 ```
 
-Or from a terminal, in this repository:
+Or from a terminal:
 
 ```bash
-bun install
-bun run postier welcome.html -o mail.html
+bunx postier welcome.html -o mail.html
 ```
 
 | Option | Default | Description |
