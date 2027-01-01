@@ -1,6 +1,6 @@
 {
   "name": "@lucasvbr/postier",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Write emails like web pages: translates flexbox, grid and modern CSS into email-safe tables",
   "type": "module",
   "workspaces": ["site"],
